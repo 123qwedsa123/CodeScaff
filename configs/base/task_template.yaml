@@ -1,0 +1,11 @@
+# Minimal Bring-Your-Own-Robot (BYOR) Task Config Template
+# Copy this file into your task directory and point robot.profile to your RobotProfile YAML.
+extends: ./recipe.yaml
+
+task:
+  name: my_custom_task
+  run_tag: my_custom_task_v1
+  ready: false
+
+robot:
+  profile: ../robots/generic_single_arm.yaml

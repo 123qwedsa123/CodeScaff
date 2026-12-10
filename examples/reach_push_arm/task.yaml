@@ -1,0 +1,25 @@
+extends: ../../configs/base/recipe.yaml
+
+task:
+  name: reach_push_arm
+  description: "Standalone 3-DoF tabletop puck-pushing example verifying all 5 CodeScaff stages."
+  max_episode_steps: 65
+  goal_xy: [0.40, 0.0]
+  goal_radius: 0.065
+
+robot:
+  profile: ./robot.yaml
+
+teacher:
+  preset: unified
+  total_steps: 4000
+  batch_size: 128
+
+student:
+  chunk_size: 6
+  epochs: 20
+
+dagger:
+  rounds: 2
+  episodes_per_round: 8
+  beta_schedule: [0.25, 0.0]

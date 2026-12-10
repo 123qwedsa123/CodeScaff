@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codescaff"
+version = "0.1.0"
+description = "CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Jinhe Tang" },
+    { name = "Yuhao Wei" },
+    { name = "Ruixiao Dai" },
+    { name = "Yanan Zhou" },
+    { name = "Weiming Zhi" },
+]
+dependencies = [
+    "mujoco>=3.0",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "scipy>=1.11",
+    "torch>=2.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+codescaff = "codescaff.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["codescaff*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

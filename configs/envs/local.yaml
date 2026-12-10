@@ -1,0 +1,9 @@
+# Portable Local Workstation Runtime Profile (no hardcoded machine paths or GPU IDs).
+backend: local
+work_root: ./outputs/codescaff_runs
+data_root: ./outputs/codescaff_data
+python_bin: ""  # empty = auto-detect current sys.executable
+device: auto    # "auto" | "cuda" | "cpu"
+num_workers: 4
+extra_env:
+  PYTHONUNBUFFERED: "1"

@@ -1,0 +1,66 @@
+# CodeScaff Bring-Your-Own-Robot (BYOR) template: mobile omnidirectional bimanual manipulator.
+schema_version: 1
+robot_id: mobile_bimanual_template
+description: "Generic mobile omnidirectional bimanual robot template (base SE(2) + dual 6-DoF arms + head)"
+simulation_only: true
+adapter: generic_mujoco
+base_type: omni
+base_joint_names: [base_x, base_y, base_yaw]
+trunk_joint_names: [torso_lift]
+has_grippers: true
+finger_bodies:
+  left: [left_finger_a, left_finger_b]
+  right: [right_finger_a, right_finger_b]
+gripper_opening:
+  left: 0.08
+  right: 0.08
+
+assets:
+  physics_model: ./robot.xml
+
+action_space:
+  mode: delta_qpos
+  control_hz: 20.0
+  action_clip: 1.0
+  ema_alpha: 0.8
+  base_velocity_limits: [0.35, 0.35, 0.8]
+
+dynamics:
+  sim_timestep_s: 0.002
+  backend: mujoco
+  action_delay_steps: 1
+  joint_damping_scale_range: [0.85, 1.15]
+  joint_frictionloss_scale_range: [0.85, 1.15]
+  body_mass_scale_range: [0.9, 1.1]
+
+observations:
+  include_joint_pos: true
+  include_joint_vel: true
+  include_ee_pose: true
+  ee_sites: [left_ee_site, right_ee_site]
+  tracked_bodies: []
+  image_size: [128, 128]
+
+joints:
+  - {name: base_x, group: base, slot: 0, control_mode: position, max_torque_nm: 100.0, action_scale: 0.05}
+  - {name: base_y, group: base, slot: 1, control_mode: position, max_torque_nm: 100.0, action_scale: 0.05}
+  - {name: base_yaw, group: base, slot: 2, control_mode: position, max_torque_nm: 60.0, action_scale: 0.08}
+  - {name: torso_lift, group: torso, slot: 3, control_mode: position, max_torque_nm: 80.0, action_scale: 0.02}
+  - {name: head_pan, group: head, slot: 4, control_mode: position, max_torque_nm: 10.0, action_scale: 0.08}
+  - {name: left_joint_1, group: left_arm, slot: 5, control_mode: position, max_torque_nm: 40.0, action_scale: 0.1}
+  - {name: left_joint_2, group: left_arm, slot: 6, control_mode: position, max_torque_nm: 40.0, action_scale: 0.1}
+  - {name: left_joint_3, group: left_arm, slot: 7, control_mode: position, max_torque_nm: 25.0, action_scale: 0.1}
+  - {name: left_joint_4, group: left_arm, slot: 8, control_mode: position, max_torque_nm: 15.0, action_scale: 0.1}
+  - {name: left_joint_5, group: left_arm, slot: 9, control_mode: position, max_torque_nm: 10.0, action_scale: 0.1}
+  - {name: left_joint_6, group: left_arm, slot: 10, control_mode: position, max_torque_nm: 10.0, action_scale: 0.1}
+  - {name: right_joint_1, group: right_arm, slot: 11, control_mode: position, max_torque_nm: 40.0, action_scale: 0.1}
+  - {name: right_joint_2, group: right_arm, slot: 12, control_mode: position, max_torque_nm: 40.0, action_scale: 0.1}
+  - {name: right_joint_3, group: right_arm, slot: 13, control_mode: position, max_torque_nm: 25.0, action_scale: 0.1}
+  - {name: right_joint_4, group: right_arm, slot: 14, control_mode: position, max_torque_nm: 15.0, action_scale: 0.1}
+  - {name: right_joint_5, group: right_arm, slot: 15, control_mode: position, max_torque_nm: 10.0, action_scale: 0.1}
+  - {name: right_joint_6, group: right_arm, slot: 16, control_mode: position, max_torque_nm: 10.0, action_scale: 0.1}
+
+cameras:
+  - {name: head_cam, role: head, mount_link: head_link, kind: mono, shutter: global, width: 128, height: 128, fps: 30.0, used_in_closed_loop: true}
+  - {name: left_wrist, role: wrist, mount_side: left, mount_link: left_ee_link, kind: mono, shutter: global, width: 128, height: 128, fps: 30.0, used_in_closed_loop: true}
+  - {name: right_wrist, role: wrist, mount_side: right, mount_link: right_ee_link, kind: mono, shutter: global, width: 128, height: 128, fps: 30.0, used_in_closed_loop: true}

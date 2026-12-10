@@ -1,0 +1,52 @@
+# CodeScaff Bring-Your-Own-Robot (BYOR) template: 7-DoF fixed-base single-arm manipulator.
+schema_version: 1
+robot_id: generic_single_arm
+description: "Generic 7-DoF fixed-base single-arm manipulator template (edit URDF/MJCF, joints, and cameras)"
+simulation_only: true
+adapter: generic_mujoco
+base_type: fixed
+base_joint_names: []
+trunk_joint_names: []
+has_grippers: true
+finger_bodies:
+  right: [left_finger, right_finger]
+gripper_opening:
+  right: 0.08
+
+assets:
+  physics_model: ./robot.xml
+
+action_space:
+  mode: delta_qpos
+  control_hz: 20.0
+  action_clip: 1.0
+  ema_alpha: 1.0
+
+dynamics:
+  sim_timestep_s: 0.002
+  backend: mujoco
+  action_delay_steps: 0
+  joint_damping_scale_range: [0.9, 1.1]
+  joint_frictionloss_scale_range: [0.9, 1.1]
+  body_mass_scale_range: [0.95, 1.05]
+
+observations:
+  include_joint_pos: true
+  include_joint_vel: true
+  include_ee_pose: true
+  ee_sites: [ee_site]
+  tracked_bodies: []
+  image_size: [64, 64]
+
+joints:
+  - {name: joint_1, group: arm, slot: 0, control_mode: position, max_torque_nm: 87.0, kp_nominal: 60.0, kd_nominal: 4.0, action_scale: 0.1}
+  - {name: joint_2, group: arm, slot: 1, control_mode: position, max_torque_nm: 87.0, kp_nominal: 60.0, kd_nominal: 4.0, action_scale: 0.1}
+  - {name: joint_3, group: arm, slot: 2, control_mode: position, max_torque_nm: 87.0, kp_nominal: 60.0, kd_nominal: 4.0, action_scale: 0.1}
+  - {name: joint_4, group: arm, slot: 3, control_mode: position, max_torque_nm: 87.0, kp_nominal: 60.0, kd_nominal: 4.0, action_scale: 0.1}
+  - {name: joint_5, group: arm, slot: 4, control_mode: position, max_torque_nm: 12.0, kp_nominal: 20.0, kd_nominal: 1.5, action_scale: 0.1}
+  - {name: joint_6, group: arm, slot: 5, control_mode: position, max_torque_nm: 12.0, kp_nominal: 20.0, kd_nominal: 1.5, action_scale: 0.1}
+  - {name: joint_7, group: arm, slot: 6, control_mode: position, max_torque_nm: 12.0, kp_nominal: 20.0, kd_nominal: 1.5, action_scale: 0.1}
+
+cameras:
+  - {name: front, role: external, mount_link: base_link, kind: mono, shutter: global, width: 128, height: 128, fps: 30.0, used_in_closed_loop: true}
+  - {name: wrist, role: wrist, mount_link: ee_link, kind: mono, shutter: global, width: 128, height: 128, fps: 30.0, used_in_closed_loop: true}

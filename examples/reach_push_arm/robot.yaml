@@ -1,0 +1,75 @@
+# Minimal standalone RobotProfile for the CodeScaff reach-and-push 3-DoF arm example.
+# Zero proprietary assets: references the procedural MuJoCo MJCF ./robot.xml.
+schema_version: 1
+robot_id: reach_push_3dof
+description: "Standalone 3-DoF tabletop pushing arm with overhead and wrist RGB cameras."
+
+assets:
+  physics_model: ./robot.xml
+
+joints:
+  - name: joint_1
+    group: arm
+    slot: 0
+    actuator_name: act_1
+    control_mode: position
+    max_torque_nm: 30.0
+    action_scale: 0.14
+  - name: joint_2
+    group: arm
+    slot: 1
+    actuator_name: act_2
+    control_mode: position
+    max_torque_nm: 25.0
+    action_scale: 0.16
+  - name: joint_3
+    group: arm
+    slot: 2
+    actuator_name: act_3
+    control_mode: position
+    max_torque_nm: 20.0
+    action_scale: 0.18
+
+cameras:
+  - name: overhead
+    mount_link: world
+    mujoco_camera: overhead
+    role: external
+    width: 64
+    height: 64
+    fps: 20.0
+    used_in_closed_loop: true
+  - name: wrist
+    mount_link: link_2
+    mujoco_camera: wrist
+    role: wrist
+    width: 64
+    height: 64
+    fps: 20.0
+    used_in_closed_loop: true
+
+action_space:
+  mode: delta_qpos
+  control_hz: 20.0
+  action_clip: 1.0
+  ema_alpha: 0.85
+
+dynamics:
+  sim_timestep_s: 0.005
+  backend: mujoco
+  joint_damping_scale_range: [1.0, 1.0]
+  joint_frictionloss_scale_range: [1.0, 1.0]
+  body_mass_scale_range: [1.0, 1.0]
+  obs_noise_std: 0.0
+  action_noise_std: 0.0
+  support_real_friction: false
+  contact_mechanics_adr: false
+
+observations:
+  include_joint_pos: true
+  include_joint_vel: true
+  include_ee_pose: true
+  ee_sites: [ee_tip]
+  tracked_bodies: [puck]
+  privileged_bodies: []
+  image_size: [64, 64]

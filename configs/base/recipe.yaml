@@ -1,0 +1,56 @@
+# CodeScaff Default Robot-Agnostic Pipeline Recipe
+schema_version: 1
+
+task:
+  name: custom_task
+  run_tag: custom_task_v1
+  ready: true
+  max_steps: 100
+
+robot:
+  profile: ../robots/generic_single_arm.yaml
+
+gap:
+  enabled: true
+  num_demos: 16
+  min_success_demos: 4
+  seed: 0
+
+teacher:
+  preset: unified
+  num_envs: 8
+  total_iters: 200
+  batch_size: 256
+  buffer_size: 200000
+  demo_guide_frac: 0.2
+  demo_bc_weight: 0.1
+  demo_bc_q_filter: true
+  shared_frontier: true
+  openings_only: false
+  auto_from_demos: true
+  actor_ema_tau: 0.005
+  actor_smooth_l2: 0.1
+  seed: 0
+
+distill:
+  num_demo_episodes: 24
+  chunk_size: 4
+  image_height: 64
+  image_width: 64
+  bc_epochs: 15
+  bc_batch_size: 64
+  bc_lr: 0.001
+  swa_last_k: 3
+
+dagger:
+  rounds: 2
+  episodes_per_round: 8
+  beta_schedule: [0.5, 0.0]
+  round_epochs: 10
+  batch_size: 64
+  lr: 0.0005
+
+eval:
+  num_episodes: 16
+  seed: 1000
+  min_success_rate: 0.5

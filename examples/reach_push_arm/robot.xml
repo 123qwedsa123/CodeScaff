@@ -1,0 +1,68 @@
+<mujoco model="reach_push_arm">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.005" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="256" offheight="256"/>
+  </visual>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.88 0.90 0.92" rgb2="0.80 0.83 0.86" width="256" height="256"/>
+    <material name="table_mat" texture="grid" texrepeat="6 6" reflectance="0.05"/>
+    <material name="arm_mat" rgba="0.22 0.38 0.62 1"/>
+    <material name="tip_mat" rgba="0.15 0.18 0.22 1"/>
+    <material name="puck_mat" rgba="0.92 0.42 0.14 1"/>
+    <material name="goal_mat" rgba="0.18 0.76 0.36 0.55"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.3 0.0 1.4" dir="0 0 -1" diffuse="0.9 0.9 0.9"/>
+    <light pos="-0.4 0.5 1.0" dir="0.5 -0.4 -1" diffuse="0.4 0.4 0.4"/>
+
+    <!-- Overhead third-person camera -->
+    <camera name="overhead" pos="0.22 -0.58 0.68" xyaxes="1 0 0 0 0.72 0.69" fovy="52"/>
+
+    <!-- Static tabletop support surface -->
+    <geom name="table_top" type="box" pos="0.25 0.0 -0.02" size="0.55 0.45 0.02"
+          material="table_mat" friction="0.25 0.005 0.001" contype="1" conaffinity="1"/>
+
+    <!-- Visual goal zone marker (no collision) -->
+    <site name="goal_site" type="cylinder" pos="0.44 0.0 0.002" size="0.060 0.002" material="goal_mat"/>
+
+    <!-- 3-DoF planar pushing arm mounted at origin -->
+    <body name="base_link" pos="0.0 0.0 0.03">
+      <geom name="base_pedestal" type="cylinder" size="0.045 0.03" rgba="0.3 0.3 0.35 1" contype="0" conaffinity="0"/>
+      <body name="link_1" pos="0.0 0.0 0.02">
+        <joint name="joint_1" type="hinge" axis="0 0 1" range="-1.8 1.8" damping="1.5"/>
+        <geom name="link_1_geom" type="capsule" fromto="0 0 0 0.20 0 0" size="0.018" material="arm_mat" mass="0.6" contype="0" conaffinity="0"/>
+        <body name="link_2" pos="0.20 0.0 0.0">
+          <joint name="joint_2" type="hinge" axis="0 0 1" range="-2.6 2.6" damping="1.2"/>
+          <geom name="link_2_geom" type="capsule" fromto="0 0 0 0.18 0 0" size="0.016" material="arm_mat" mass="0.4" contype="0" conaffinity="0"/>
+          <camera name="wrist" pos="0.12 0.0 0.09" xyaxes="0 -1 0 0.55 0 0.83" fovy="65"/>
+          <body name="link_3" pos="0.18 0.0 0.0">
+            <joint name="joint_3" type="hinge" axis="0 0 1" range="-2.6 2.6" damping="0.8"/>
+            <geom name="link_3_geom" type="capsule" fromto="0 0 0 0.12 0 0" size="0.014" material="arm_mat" mass="0.25" contype="0" conaffinity="0"/>
+            <geom name="pusher_tip" type="cylinder" pos="0.12 0.0 -0.025" size="0.022 0.022"
+                  material="tip_mat" mass="0.15" friction="0.4 0.005 0.001" contype="1" conaffinity="1"/>
+            <site name="ee_tip" pos="0.12 0.0 -0.025" size="0.012" rgba="0.1 0.9 0.9 0.8"/>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- Movable planar puck on the tabletop -->
+    <body name="puck" pos="0.32 0.0 0.025">
+      <joint name="puck_x" type="slide" axis="1 0 0" range="-0.15 0.28" damping="0.45"/>
+      <joint name="puck_y" type="slide" axis="0 1 0" range="-0.28 0.28" damping="0.45"/>
+      <geom name="puck_geom" type="cylinder" size="0.032 0.024" mass="0.12"
+            material="puck_mat" friction="0.25 0.005 0.001" contype="1" conaffinity="1"/>
+      <site name="puck_center" pos="0 0 0" size="0.008" rgba="1 1 0 0.8"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="act_1" joint="joint_1" kp="45" kv="6" ctrlrange="-1.8 1.8"/>
+    <position name="act_2" joint="joint_2" kp="35" kv="5" ctrlrange="-2.6 2.6"/>
+    <position name="act_3" joint="joint_3" kp="25" kv="4" ctrlrange="-2.6 2.6"/>
+  </actuator>
+</mujoco>

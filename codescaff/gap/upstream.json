@@ -1,0 +1,17 @@
+{
+  "_comment": "Pinned Apache-2.0 upstream Graph-as-Policy / Agentic Self-Learning repositories for optional LLM-in-the-loop scaffold synthesis.",
+  "repos": {
+    "graph-as-policy": {
+      "url": "https://github.com/graph-robots/graph-as-policy.git",
+      "commit": "e572392cce48475d1ca4ba0f564d306e437a69cc"
+    },
+    "agentic-self-learning": {
+      "url": "https://github.com/graph-robots/agentic-self-learning.git",
+      "commit": "6987542273c3f2e6e360e5ff7e36ed67460860a2"
+    },
+    "open-robot-skills": {
+      "url": "https://github.com/graph-robots/open-robot-skills.git",
+      "commit": "752dfbd96968d4d08379f8111765efbf6457800b"
+    }
+  }
+}

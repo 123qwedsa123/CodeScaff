@@ -1,0 +1,13 @@
+# Portable Generic HPC Slurm Runtime Profile (all site paths injected via env vars).
+backend: slurm
+work_root: ${CODESCAFF_WORK_ROOT}
+data_root: ${CODESCAFF_DATA_ROOT}
+python_bin: ${CODESCAFF_PYTHON}
+device: auto
+num_workers: 8
+slurm_submit_cmd: ["sbatch"]
+slurm_partition: null
+slurm_gres_template: "gpu:{gpus}"
+slurm_time_limit_min: 120
+extra_env:
+  PYTHONUNBUFFERED: "1"
