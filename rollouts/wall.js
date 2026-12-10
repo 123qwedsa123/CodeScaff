@@ -62,11 +62,11 @@
     const video = group.querySelector('video'), cells = group.querySelector('.trial-cells');
     const base = 'rollouts/' + task + '/';
     video.poster = base + 'grid.webp';
-    video.dataset.src = base + 'grid.mp4';
+    video.dataset.src = base + 'grid.mp4?v=realtime';
     for (let i = 0; i < 64; i++) {
       const cell = document.createElement('button');
       cell.setAttribute('aria-label', name + ' · ' + (i + 1) + ' / 64');
-      cell.dataset.src = base + i + '.mp4';
+      cell.dataset.src = base + i + '.mp4?v=realtime';
       cell.tabIndex = i === 0 ? 0 : -1;
       cell.onpointerenter = e => {
         if (e.pointerType !== 'mouse' || pinned) return;
