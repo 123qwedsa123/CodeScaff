@@ -57,13 +57,13 @@
 </section>
 <section id="paths">
 <h2>Replay the gripper paths</h2>
-<p>For each Pin Extract start, the lines follow both grippers as the robot moves. Labels show the original trial durations. Both replays fit into nine seconds.</p>
+<p>The lines trace both grippers at the original simulation speed. Both controllers receive noise in their arm commands at every step. Its strength varies by trial and can produce small, rapid movements.</p>
 <div id="pair">
 <div class="legend" aria-live="polite"><strong>Program · Failure</strong><strong>RL teacher · Success</strong></div>
-<video id="motion" controls muted loop playsinline preload="metadata" src="replays/39.mp4" aria-label="Pin Extract replay. Program on the left, RL teacher on the right."></video>
+<video id="motion" controls muted loop playsinline preload="metadata" src="replays/39.mp4?v=realtime" aria-label="Pin Extract replay. Program on the left, RL teacher on the right."></video>
 <label class="picker">Starting position <select id="replay-start" aria-label="Choose a paired replay"><option value="39">39 / 128</option></select></label>
 </div>
-<small>Across 128 starts, the program succeeds on 57 and the teacher on 119. The teacher solves 64 starts where the program fails.</small>
+<small>Each side holds its final pose when its trial ends. Across 128 starts, the program succeeds on 57 and the teacher on 119. The teacher solves 64 starts where the program fails.</small>
 <details><summary>Explore all 128 starts in 3D</summary>
 <canvas id="traces" tabindex="0" aria-label="Rotatable 3D simulation trajectories. Drag or use arrow keys to rotate."></canvas>
 <div class="playback"><button id="play">Play</button><button id="reset">Scene view</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Fraction of each rollout"><output id="percent">100%</output></div>
@@ -164,5 +164,5 @@
 </main>
 <footer><a href="https://aus.bot/research/">More research from PAIR Lab ↗</a></footer>
 <script src="views.js?v=materials"></script>
-<script src="traces.js?v=replay2"></script>
+<script src="traces.js?v=realtime"></script>
 </body></html>

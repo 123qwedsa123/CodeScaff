@@ -119,6 +119,7 @@ async function explore() {
 
   // Reuse the task gallery’s native video playback. One file keeps both trials in sync.
   const motion = document.querySelector('#motion');
+  const version = new URL(motion.src).search;
   const picker = document.querySelector('#replay-start');
   const labels = document.querySelectorAll('#pair .legend strong');
   const count = runs[0].length;
@@ -130,7 +131,7 @@ async function explore() {
       const run = runs[method][number-1];
       label.textContent = names[method]+' · '+(run.won?'Success':'Failure')+' · '+run.seconds+' s';
     });
-    const src = 'replays/'+number+'.mp4';
+    const src = 'replays/'+number+'.mp4'+version;
     if (motion.getAttribute('src') !== src) motion.src = src;
     if (playPair) {
       motion.currentTime = 0;
