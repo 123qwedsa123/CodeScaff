@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeScaff | The University of Sydney</title>
+<meta name="description" content="From agent-written programs to zero-shot mobile bimanual visuomotor policies. Explore ten simulated tasks and six real robot comparisons.">
+<link rel="stylesheet" href="styles.css?v=replay2">
+<link rel="stylesheet" href="rollouts/wall.css">
+</head>
+<body>
+<header>
+<nav><a class="brand" href="#">CodeScaff</a><a href="#videos">10 demos</a><a href="#training">Training</a><a href="#paths">Trajectories</a><a href="#rollouts">640 rollouts</a><a href="https://github.com/123qwedsa123/CodeScaff">GitHub</a></nav>
+<div class="intro">
+<h1>CodeScaff</h1>
+<p class="title">From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</p>
+<p>Jinhe Tang, Yuhao Wei, Ruixiao Dai, Yanan Zhou, Weiming Zhi<br>The University of Sydney</p>
+</div>
+</header>
+<main>
+<section id="recovery">
+<h2>Learning to recover beyond the code</h2>
+<p><strong>Pin Extract.</strong> In both trials, the simulator adds noise to arm commands at each control step. About once every two seconds, it also perturbs arm motion and applies brief forces and torques to the objects.</p>
+<div class="demos">
+<figure><video controls muted loop playsinline preload="metadata" poster="pin-gap-2.webp" src="slip-program.mp4"></video><figcaption>Program · Cannot recover after the bar slips</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" poster="pin-rl-3.webp" src="slip-teacher.mp4"></video><figcaption>RL teacher · Re-grasps and extracts the pin</figcaption></figure>
+</div>
+<small>Two separate trials at half speed with different disturbances. Lines trace gripper motion.</small>
+</section>
+<section id="training">
+<h2>More starts succeed as RL learns</h2>
+<p>Each dot marks a robot starting position for Pin Extract. Press Play to see which starts the teacher solves as training progresses. The program stays fixed.</p>
+<div class="maps">
+<figure><figcaption>Program <output></output></figcaption><canvas aria-label="Program success by starting position"></canvas></figure>
+<figure><figcaption>RL teacher <output></output></figcaption><canvas aria-label="RL success by starting position"></canvas></figure>
+</div>
+<svg id="curve" viewBox="0 0 1000 90" preserveAspectRatio="none" role="img" aria-label="Success across 17 evaluations. Orange is the fixed program baseline."></svg>
+<div class="playback"><button id="advance">Play</button><input id="step" type="range" min="0" value="0" aria-label="Training checkpoint"><output id="iteration"></output></div>
+<small id="training-note">1,024 shared starts · Orange = program success · Teal = teacher success · Gray = failure. The lines show overall success rates. Physics and disturbances vary. · <a href="training.mp4">Watch MP4 ↗</a></small>
+</section>
+<section id="videos">
+<h2>10 tasks in simulation · 6 on the robot</h2>
+<p>Choose a task. In paired videos, simulation is on the left and the real robot is on the right. The robot uses a vision policy trained entirely in simulation.</p>
+<video id="rollout" controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/123qwedsa123/CodeScaff/media/demos/ring.mp4?v=materials" poster="demos/ring-poster.webp?v=materials" aria-label="Ring Hang (Sim + Real)"></video>
+<div id="tasks" role="group" aria-label="Choose a rollout">
+<button data-task="ring" aria-pressed="true"><img src="demos/ring.webp?v=materials" alt="">Ring Hang<span>(Sim + Real)</span></button>
+<button data-task="plug" aria-pressed="false"><img src="demos/plug.webp?v=materials" alt="">Pin Extract<span>(Sim + Real)</span></button>
+<button data-task="insert" aria-pressed="false"><img src="demos/insert.webp?v=materials" alt="">Insert<span>(Sim + Real)</span></button>
+<button data-task="crate_flip" aria-pressed="false"><img src="demos/crate_flip.webp?v=materials" alt="">Crate Flip<span>(Sim + Real)</span></button>
+<button data-task="hook" aria-pressed="false"><img src="demos/hook.webp?v=materials" alt="">Tool Hook<span>(Sim + Real)</span></button>
+<button data-task="carry" aria-pressed="false"><img src="demos/carry.webp?v=materials" alt="">Carry<span>(Sim + Real)</span></button>
+<button data-task="drawer" aria-pressed="false"><img src="demos/drawer.webp?v=materials" alt="">Drawer<span>(Sim)</span></button>
+<button data-task="knob" aria-pressed="false"><img src="demos/knob.webp?v=materials" alt="">Knob Turn<span>(Sim)</span></button>
+<button data-task="microwave" aria-pressed="false"><img src="demos/microwave.webp?v=materials" alt="">Microwave<span>(Sim)</span></button>
+<button data-task="stow" aria-pressed="false"><img src="demos/stow.webp?v=materials" alt="">Stow<span>(Sim)</span></button>
+</div>
+<small>Wide view, then close-up. Separate trials, edited for timing.</small>
+</section>
+<section id="paths">
+<h2>Replay the gripper paths</h2>
+<p>The lines trace both grippers at the original simulation speed. Both controllers receive noise in their arm commands at every step. Its strength varies by trial and can produce small, rapid movements.</p>
+<div id="pair">
+<div class="legend" aria-live="polite"><strong>Program · Failure</strong><strong>RL teacher · Success</strong></div>
+<video id="motion" controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/123qwedsa123/CodeScaff/media/replays/39.mp4?v=realtime" aria-label="Pin Extract replay. Program on the left, RL teacher on the right."></video>
+<label class="picker">Starting position <select id="replay-start" aria-label="Choose a paired replay"><option value="39">39 / 128</option></select></label>
+</div>
+<small>Each side holds its final pose when its trial ends. Across 128 starts, the program succeeds on 57 and the teacher on 119. The teacher solves 64 starts where the program fails.</small>
+<details><summary>Explore all 128 starts in 3D</summary>
+<canvas id="traces" tabindex="0" aria-label="Rotatable 3D simulation trajectories. Drag or use arrow keys to rotate."></canvas>
+<div class="playback"><button id="play">Play</button><button id="reset">Scene view</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Fraction of each rollout"><output id="percent">100%</output></div>
+<small id="trace-note">This overview draws paths on a fixed reference scene. Drag to rotate or select a dot below for the moving robot.</small>
+<div class="controls">
+<label>Trace <select id="body"><option value="hands">Both grippers</option><option value="bar">Bar</option><option value="pin">Pin</option></select></label>
+<label>Starts <select id="subset"><option value="all">All 128</option><option value="gained">RL alone succeeds · 64</option><option value="lost">Program alone succeeds · 2</option><option value="both">Both succeed · 55</option><option value="neither">Both fail · 7</option><option value="single">One start</option></select></label>
+<label>View <select id="layout"><option value="split">Side by side</option><option value="overlay">Overlay</option></select></label>
+
+</div>
+<label id="single" hidden>Start <input type="range" min="1" max="128" value="39"><output></output></label>
+<div class="coverage">
+<div id="map" role="group" aria-label="Robot starts relative to the bar"><span>Bar</span></div>
+<div><h3>Select a dot to watch that start</h3>
+
+<div class="outcomes"><button data-group="gained">64 · RL only</button><button data-group="both">55 · Both</button><button data-group="lost">2 · Program only</button><button data-group="neither">7 · Neither</button></div>
+<button id="all">Show all starts</button>
+</div></div>
+</details>
+<noscript>Enable JavaScript to explore the rollouts.</noscript>
+</section>
+<section id="method">
+<h2>How the program guides exploration</h2>
+<p>On Insert, the teacher first practices near the end of a successful program demonstration. Select a restart point to see how much of the task remains.</p>
+<div class="choices" aria-label="Illustrative curriculum">
+<button data-start="2" aria-pressed="true">Near the goal</button>
+<button data-start="1" aria-pressed="false">After grasp</button>
+<button data-start="0" aria-pressed="false">From the start</button>
+</div>
+<div class="trajectory">
+<figure><img src="insert-0.webp" alt="Peg and socket on the table"><figcaption>Reach</figcaption></figure>
+<figure><img src="insert-1.webp" alt="The robot grips the peg"><figcaption>Grasp</figcaption></figure>
+<figure><img src="insert-2.webp" alt="Both grippers align the parts"><figcaption>Align</figcaption></figure>
+<figure><img src="insert-3.webp" alt="Peg inside socket"><figcaption>Insert</figcaption></figure>
+</div>
+<div class="track"><span id="prefix">Code</span><span>RL policy →</span></div>
+<label class="hint"><input type="checkbox" checked> Let the program take the first few actions after restart</label>
+
+<small>Illustration of the curriculum. As the teacher succeeds without help, it practices from earlier states.</small>
+</section>
+<section id="guidance">
+<h2>What does recovery look like?</h2>
+<p>In the opening trial, the bar lands back on the table. Watch the teacher return to the displaced bar before the other gripper pulls out the pin.</p>
+<div class="sequence">
+<figure><img src="pin-rl-0.webp" alt="Gripper above the fallen bar"><figcaption>Grasp lost</figcaption></figure>
+<figure><img src="pin-rl-2.webp" alt="Robot lifts the bar again"><figcaption>Bar grasped again</figcaption></figure>
+<figure><img src="pin-rl-3.webp" alt="Pin removed from bar"><figcaption>Task complete</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>When should the actor copy the code?</h2>
+<p>The Q-filter compares two actions in the same state. The actor imitates the program only when the critic predicts a higher return for the program action. Switch the comparison below.</p>
+
+<div class="choices"><button data-copy="yes" aria-pressed="true">Critic favors code</button><button data-copy="no" aria-pressed="false">Policy scores as high or higher</button></div>
+<div class="flow">
+<span>Scripted transition</span><span>→</span><strong>Critic update</strong>
+<span>Program action</span><span id="gate">→</span><strong id="loss" aria-live="polite">Imitation loss on</strong>
+</div>
+<p>In both cases, the critic can learn from what happened after the program action.</p>
+</section>
+<section>
+<h2>Does one demonstration suffice?</h2>
+<p>On Ring Hang, starting from a wider set of demonstrations cuts the training needed to reach 80% success without guidance. Shorter bars mean fewer simulation steps.</p>
+<div class="ablation">
+<span>85 demonstrations</span><meter min="0" max="459" value="168">168</meter><b>168M</b>
+<span>1 demonstration</span><meter min="0" max="459" value="459">459</meter><b>459M</b>
+</div>
+<small>Table 1 · The program generates the 85 demonstrations from different initial configurations.</small>
+</section>
+<section id="rollouts" aria-labelledby="rollout-title" data-camera="third">
+<h2 id="rollout-title">640 successful teacher rollouts</h2>
+<div class="wall-tools">
+<span>64 starts per task · Hover to enlarge · Click or tap to pin</span>
+<div role="group" aria-label="Camera view">
+<button data-camera="first" aria-pressed="false">First person</button>
+<button data-camera="third" aria-pressed="true">Third person</button>
+</div>
+</div>
+<div class="trial-wall"></div>
+<small>Selected successful RL teacher trials, rendered in Isaac Sim. Trials play at recorded speed. Finished tiles hold their last frame until the grid loops.</small>
+<div class="trial-preview" hidden>
+<div class="trial-crop"><video muted playsinline loop preload="none"></video></div>
+<div class="trial-caption"><strong></strong><button aria-label="Close replay">Close ×</button></div>
+</div>
+</section>
+<section>
+<h2>From teacher to robot</h2>
+<p>The student acts from onboard images and robot state. During simulation training, the teacher supplies corrective action sequences at states the student visits (DAgger). These corrections improved real-world success on all six tasks compared with behavior cloning alone.</p>
+</section>
+<section id="real2sim">
+<h2>Real2Sim</h2>
+<p>Select a scene and drag the divider to compare the real camera view on the left with its simulated reconstruction on the right.</p>
+<div class="gallery">
+<div class="compare">
+<img id="sim" src="table-sim.webp" alt="Rendered round table">
+<img id="real" src="table-real.webp" alt="Photograph of the round table">
+<span>Real</span><span>Simulation</span>
+<input type="range" min="0" max="100" value="50" aria-label="Percentage of real image shown">
+</div>
+<div id="views" aria-label="Camera views"></div>
+</div>
+</section>
+</main>
+<footer><a href="https://aus.bot/research/">More research from PAIR Lab ↗</a></footer>
+<script src="views.js?v=materials"></script>
+<script src="traces.js?v=realtime"></script>
+<script src="rollouts/wall.js?v=realtime"></script>
+</body></html>

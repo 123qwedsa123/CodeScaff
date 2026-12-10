@@ -1,0 +1,28 @@
+#rollouts { width:min(96vw,1640px); position:relative; left:50%; transform:translateX(-50%); --shift:0%; scroll-margin-top:12px }
+#rollouts[data-camera=first] { --shift:-50% }
+#rollouts h2,.wall-tools,#rollouts>small { max-width:1100px; margin-inline:auto }
+.wall-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 0; background:white; position:sticky; top:0; z-index:3; color:#49616a; font-size:15px }
+.wall-tools div { display:flex; gap:4px }
+.trial-wall { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px 12px }
+.trial-wall h3 { font-size:15px; margin:0 0 5px; display:flex; align-items:baseline; justify-content:space-between }
+.trial-wall h3 span { color:#567074; font-size:12px; font-weight:500 }
+.trial-crop { overflow:hidden; position:relative; aspect-ratio:4/3; background:#263c44; border-radius:5px }
+.trial-crop video { display:block; width:200%; max-width:none; height:100%; border-radius:0; transform:translateX(var(--shift)); pointer-events:none }
+.trial-cells { position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr) }
+.trial-cells button { min-width:0; min-height:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:inset 0 0 0 .5px #ffffff70; cursor:zoom-in }
+.trial-cells button:is(:hover,:focus-visible,.active) { box-shadow:inset 0 0 0 2px #ffbc50; outline:none }
+.trial-preview { position:absolute; z-index:5; width:min(42vw,560px); background:#10272e; color:white; overflow:hidden; border-radius:10px; box-shadow:0 6px 36px #00171f59; pointer-events:none }
+.trial-caption { display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:15px }
+.trial-caption button { color:white; background:transparent; padding:3px 9px; pointer-events:auto }
+@media(max-width:1080px){.trial-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ #rollouts { width:100%; left:auto; transform:none }
+ .trial-wall { grid-template-columns:1fr }
+ .wall-tools { font-size:13px }
+ .wall-tools div { width:100% }
+ .wall-tools button { flex:1 }
+ .trial-preview { position:fixed; width:min(92vw,54vh); left:50%!important; top:auto!important; bottom:12px; transform:translateX(-50%) }
+}
+nav { flex-wrap:wrap }
+.trial-crop video { aspect-ratio:8/3 }
+@media(max-width:650px) { .trial-caption button { min-height:40px } }
