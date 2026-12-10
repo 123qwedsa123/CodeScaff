@@ -19,18 +19,16 @@
 <main>
 <section id="recovery">
 <h2>Learning to recover beyond the code</h2>
-<p><strong>Pin Extract in simulation.</strong> Watch the orange bar slip. Only the RL teacher grasps it again and pulls the pin free.</p>
-<p><strong>Why does the hand shake?</strong> Noise added to each arm command can make the hand jitter. About once every two seconds, the simulator also nudges the arms and applies brief forces and torques to the objects.</p>
+<p><strong>Pin Extract.</strong> In both trials, the simulator adds noise to arm commands at each control step. About once every two seconds, it also perturbs arm motion and applies brief forces and torques to the objects.</p>
 <div class="demos">
-<figure><video controls muted loop playsinline preload="metadata" poster="pin-gap-2.webp" src="slip-program.mp4"></video><figcaption>Program · Fails to recover</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" poster="pin-gap-2.webp" src="slip-program.mp4"></video><figcaption>Program · Cannot recover after the bar slips</figcaption></figure>
 <figure><video controls muted loop playsinline preload="metadata" poster="pin-rl-3.webp" src="slip-teacher.mp4"></video><figcaption>RL teacher · Re-grasps and extracts the pin</figcaption></figure>
 </div>
 <small>Two separate trials at half speed with different disturbances. Lines trace gripper motion.</small>
-<small>These clips show an earlier teacher trained with progress-based reward shaping. The current paper describes training without this shaping term.</small>
 </section>
 <section id="training">
 <h2>More starts succeed as RL learns</h2>
-<p>Each dot marks a robot start in the earlier Pin Extract experiment. Press Play to see which starts the teacher solves as training progresses. The program stays fixed.</p>
+<p>Each dot marks a robot starting position for Pin Extract. Press Play to see which starts the teacher solves as training progresses. The program stays fixed.</p>
 <div class="maps">
 <figure><figcaption>Program <output></output></figcaption><canvas aria-label="Program success by starting position"></canvas></figure>
 <figure><figcaption>RL teacher <output></output></figcaption><canvas aria-label="RL success by starting position"></canvas></figure>
@@ -59,7 +57,7 @@
 </section>
 <section id="paths">
 <h2>Replay the gripper paths</h2>
-<p>These traces follow both grippers across 128 starts from the earlier Pin Extract experiment. The teacher succeeds from 64 starts where the program fails. Select a start below to inspect one pair.</p>
+<p>These traces follow both grippers across 128 starting positions in Pin Extract. The teacher succeeds from 64 starts where the program fails. Select a start below to inspect one pair.</p>
 <div class="legend"><strong>Program · 57/128 successes</strong><strong>RL teacher · 119/128 successes</strong></div>
 <canvas id="traces" tabindex="0" aria-label="Rotatable 3D simulation trajectories. Drag or use arrow keys to rotate."></canvas>
 <div class="playback"><button id="play">Play</button><button id="reset">Scene view</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Fraction of each rollout"><output id="percent">100%</output></div>
