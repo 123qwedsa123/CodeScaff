@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CodeScaff | The University of Sydney</title>
 <meta name="description" content="From agent-written programs to zero-shot mobile bimanual visuomotor policies. Explore ten simulated tasks and six real robot comparisons.">
-<link rel="stylesheet" href="styles.css?v=demos1">
+<link rel="stylesheet" href="styles.css?v=replay2">
 </head>
 <body>
 <header>
@@ -57,21 +57,27 @@
 </section>
 <section id="paths">
 <h2>Replay the gripper paths</h2>
-<p>These traces follow both grippers across 128 starting positions in Pin Extract. The teacher succeeds from 64 starts where the program fails. Select a start below to inspect one pair.</p>
-<div class="legend"><strong>Program · 57/128 successes</strong><strong>RL teacher · 119/128 successes</strong></div>
+<p>For each Pin Extract start, the lines follow both grippers as the robot moves. Labels show the original trial durations. Both replays fit into nine seconds.</p>
+<div id="pair">
+<div class="legend" aria-live="polite"><strong>Program · Failure</strong><strong>RL teacher · Success</strong></div>
+<video id="motion" controls muted loop playsinline preload="metadata" src="replays/39.mp4" aria-label="Pin Extract replay. Program on the left, RL teacher on the right."></video>
+<label class="picker">Starting position <select id="replay-start" aria-label="Choose a paired replay"><option value="39">39 / 128</option></select></label>
+</div>
+<small>Across 128 starts, the program succeeds on 57 and the teacher on 119. The teacher solves 64 starts where the program fails.</small>
+<details><summary>Explore all 128 starts in 3D</summary>
 <canvas id="traces" tabindex="0" aria-label="Rotatable 3D simulation trajectories. Drag or use arrow keys to rotate."></canvas>
 <div class="playback"><button id="play">Play</button><button id="reset">Scene view</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Fraction of each rollout"><output id="percent">100%</output></div>
-<small id="trace-note">The background shows a reference pose. Playback aligns trials by fraction completed. Drag to rotate.</small>
-<details><summary>Explore all 128 starts</summary><div class="controls">
+<small id="trace-note">This overview draws paths on a fixed reference scene. Drag to rotate or select a dot below for the moving robot.</small>
+<div class="controls">
 <label>Trace <select id="body"><option value="hands">Both grippers</option><option value="bar">Bar</option><option value="pin">Pin</option></select></label>
-<label>Starts <select id="subset"><option value="all">All 128</option><option value="gained">RL alone succeeds · 64</option><option value="lost">Program alone succeeds · 2</option><option value="both">Both succeed · 55</option><option value="neither">Both fail · 7</option><option value="single" selected>One start</option></select></label>
+<label>Starts <select id="subset"><option value="all">All 128</option><option value="gained">RL alone succeeds · 64</option><option value="lost">Program alone succeeds · 2</option><option value="both">Both succeed · 55</option><option value="neither">Both fail · 7</option><option value="single">One start</option></select></label>
 <label>View <select id="layout"><option value="split">Side by side</option><option value="overlay">Overlay</option></select></label>
 
 </div>
 <label id="single" hidden>Start <input type="range" min="1" max="128" value="39"><output></output></label>
 <div class="coverage">
 <div id="map" role="group" aria-label="Robot starts relative to the bar"><span>Bar</span></div>
-<div><h3>Choose a start to replay its paths</h3>
+<div><h3>Select a dot to watch that start</h3>
 
 <div class="outcomes"><button data-group="gained">64 · RL only</button><button data-group="both">55 · Both</button><button data-group="lost">2 · Program only</button><button data-group="neither">7 · Neither</button></div>
 <button id="all">Show all starts</button>
@@ -158,5 +164,5 @@
 </main>
 <footer><a href="https://aus.bot/research/">More research from PAIR Lab ↗</a></footer>
 <script src="views.js?v=materials"></script>
-<script src="traces.js?v=scene1"></script>
+<script src="traces.js?v=replay2"></script>
 </body></html>

@@ -123,3 +123,11 @@ summary { cursor:pointer; color:var(--green) }
  #tasks button { padding:3px }
  #rollout { aspect-ratio:16/9 }
 }
+
+#pair { scroll-margin-top:12px }
+#motion { aspect-ratio:5/2; border-radius:0 0 10px 10px }
+#pair .legend strong { width:50%; text-align:center }
+.picker { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px }
+@media(max-width:620px) {
+  #pair .legend { padding:8px 2px; gap:0; font-size:12px }
+}
