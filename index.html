@@ -6,10 +6,11 @@
 <title>CodeScaff | The University of Sydney</title>
 <meta name="description" content="From agent-written programs to zero-shot mobile bimanual visuomotor policies. Explore ten simulated tasks and six real robot comparisons.">
 <link rel="stylesheet" href="styles.css?v=replay2">
+<link rel="stylesheet" href="rollouts/wall.css">
 </head>
 <body>
 <header>
-<nav><a class="brand" href="#">CodeScaff</a><a href="#videos">10 demos</a><a href="#training">Training</a><a href="#paths">Trajectories</a><a href="https://github.com/123qwedsa123/CodeScaff">GitHub</a></nav>
+<nav><a class="brand" href="#">CodeScaff</a><a href="#videos">10 demos</a><a href="#training">Training</a><a href="#paths">Trajectories</a><a href="#rollouts">640 rollouts</a><a href="https://github.com/123qwedsa123/CodeScaff">GitHub</a></nav>
 <div class="intro">
 <h1>CodeScaff</h1>
 <p class="title">From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</p>
@@ -133,16 +134,21 @@
 </div>
 <small>Table 1 · The program generates the 85 demonstrations from different initial configurations.</small>
 </section>
-<section>
-<h2>Ring Hang across different starts</h2>
-<p>Watch how the robot approaches the ring and lines it up with the peg in four separate simulation trials.</p>
-<div class="wall">
-<video controls muted loop playsinline preload="metadata" src="ring-adr_00.mp4" aria-label="Ring Hang trial 1"></video>
-<video controls muted loop playsinline preload="metadata" src="ring-adr_02.mp4" aria-label="Ring Hang trial 2"></video>
-<video controls muted loop playsinline preload="metadata" src="ring-adr_05.mp4" aria-label="Ring Hang trial 3"></video>
-<video controls muted loop playsinline preload="metadata" src="ring-adr_11.mp4" aria-label="Ring Hang trial 4"></video>
+<section id="rollouts" aria-labelledby="rollout-title" data-camera="third">
+<h2 id="rollout-title">640 successful teacher rollouts</h2>
+<div class="wall-tools">
+<span>64 starts per task · Hover to enlarge · Click or tap to pin</span>
+<div role="group" aria-label="Camera view">
+<button data-camera="first" aria-pressed="false">First person</button>
+<button data-camera="third" aria-pressed="true">Third person</button>
 </div>
-
+</div>
+<div class="trial-wall"></div>
+<small>Selected successful RL teacher trials, rendered in Isaac Sim. Each full trial plays in 8 seconds.</small>
+<div class="trial-preview" hidden>
+<div class="trial-crop"><video muted playsinline loop preload="none"></video></div>
+<div class="trial-caption"><strong></strong><button aria-label="Close replay">Close ×</button></div>
+</div>
 </section>
 <section>
 <h2>From teacher to robot</h2>
@@ -165,4 +171,5 @@
 <footer><a href="https://aus.bot/research/">More research from PAIR Lab ↗</a></footer>
 <script src="views.js?v=materials"></script>
 <script src="traces.js?v=realtime"></script>
+<script src="rollouts/wall.js"></script>
 </body></html>
