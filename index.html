@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeScaff | The University of Sydney</title>
+<meta name="description" content="From agent-written programs to zero-shot mobile bimanual visuomotor policies. Explore ten simulated tasks and six real robot comparisons.">
+<link rel="stylesheet" href="styles.css?v=demos1">
+</head>
+<body>
+<header>
+<nav><a class="brand" href="#">CodeScaff</a><a href="#videos">10 demos</a><a href="#training">Training</a><a href="#paths">Trajectories</a><a href="https://github.com/123qwedsa123/CodeScaff">GitHub</a></nav>
+<div class="intro">
+<h1>CodeScaff</h1>
+<p class="title">From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</p>
+<p>Jinhe Tang, Yuhao Wei, Ruixiao Dai, Yanan Zhou, Weiming Zhi<br>The University of Sydney</p>
+</div>
+</header>
+<main>
+<section id="recovery">
+<h2>Learning to recover beyond the code</h2>
+<div class="demos">
+<figure><video controls muted loop playsinline preload="metadata" poster="pin-gap-2.webp" src="slip-program.mp4"></video><figcaption>Program · Loses contact</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" poster="pin-rl-3.webp" src="slip-teacher.mp4"></video><figcaption>RL teacher · Re-grasps and extracts the pin</figcaption></figure>
+</div>
+<small>Pin Extract · Two separate trials at half speed</small>
+</section>
+<section id="training">
+<h2>More starts succeed as RL learns</h2>
+<div class="maps">
+<figure><figcaption>Program <output></output></figcaption><canvas aria-label="Program success by starting position"></canvas></figure>
+<figure><figcaption>RL teacher <output></output></figcaption><canvas aria-label="RL success by starting position"></canvas></figure>
+</div>
+<svg id="curve" viewBox="0 0 1000 90" preserveAspectRatio="none" role="img" aria-label="Success across 17 evaluations. Orange is the fixed program baseline."></svg>
+<div class="playback"><button id="advance">Play</button><input id="step" type="range" min="0" value="0" aria-label="Training checkpoint"><output id="iteration"></output></div>
+<small id="training-note">1,024 shared robot starts · Color = success · Gray = failure · Physics and disturbances vary · <a href="training.mp4">Watch MP4 ↗</a></small>
+</section>
+<section id="videos">
+<h2>10 tasks in simulation · 6 on the robot</h2>
+<video id="rollout" controls muted loop playsinline preload="metadata" src="demos/ring.mp4?v=materials" poster="demos/ring-poster.webp?v=materials" aria-label="Ring Hang (Sim + Real)"></video>
+<div id="tasks" role="group" aria-label="Choose a rollout">
+<button data-task="ring" aria-pressed="true"><img src="demos/ring.webp?v=materials" alt="">Ring Hang<span>(Sim + Real)</span></button>
+<button data-task="plug" aria-pressed="false"><img src="demos/plug.webp?v=materials" alt="">Pin Extract<span>(Sim + Real)</span></button>
+<button data-task="insert" aria-pressed="false"><img src="demos/insert.webp?v=materials" alt="">Insert<span>(Sim + Real)</span></button>
+<button data-task="crate_flip" aria-pressed="false"><img src="demos/crate_flip.webp?v=materials" alt="">Crate Flip<span>(Sim + Real)</span></button>
+<button data-task="hook" aria-pressed="false"><img src="demos/hook.webp?v=materials" alt="">Tool Hook<span>(Sim + Real)</span></button>
+<button data-task="carry" aria-pressed="false"><img src="demos/carry.webp?v=materials" alt="">Carry<span>(Sim + Real)</span></button>
+<button data-task="drawer" aria-pressed="false"><img src="demos/drawer.webp?v=materials" alt="">Drawer<span>(Sim)</span></button>
+<button data-task="knob" aria-pressed="false"><img src="demos/knob.webp?v=materials" alt="">Knob<span>(Sim)</span></button>
+<button data-task="microwave" aria-pressed="false"><img src="demos/microwave.webp?v=materials" alt="">Microwave<span>(Sim)</span></button>
+<button data-task="stow" aria-pressed="false"><img src="demos/stow.webp?v=materials" alt="">Stow<span>(Sim)</span></button>
+</div>
+<small>Wide view, then close-up. Separate trials, edited for timing.</small>
+</section>
+<section id="paths">
+<h2>Replay the gripper paths</h2>
+<div class="legend"><strong>Program · 57/128 successes</strong><strong>RL teacher · 119/128 successes</strong></div>
+<canvas id="traces" tabindex="0" aria-label="Rotatable 3D simulation trajectories. Drag or use arrow keys to rotate."></canvas>
+<div class="playback"><button id="play">Play</button><button id="reset">Scene view</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="Fraction of each rollout"><output id="percent">100%</output></div>
+<small id="trace-note">Separate trials · Fixed reference pose · Normalized time · Drag to rotate</small>
+<details><summary>Explore all 128 starts</summary><div class="controls">
+<label>Trace <select id="body"><option value="hands">Both grippers</option><option value="bar">Bar</option><option value="pin">Pin</option></select></label>
+<label>Starts <select id="subset"><option value="all">All 128</option><option value="gained">RL alone succeeds · 64</option><option value="lost">Program alone succeeds · 2</option><option value="both">Both succeed · 55</option><option value="neither">Both fail · 7</option><option value="single" selected>One start</option></select></label>
+<label>View <select id="layout"><option value="split">Side by side</option><option value="overlay">Overlay</option></select></label>
+
+</div>
+<label id="single" hidden>Start <input type="range" min="1" max="128" value="39"><output></output></label>
+<div class="coverage">
+<div id="map" role="group" aria-label="Robot starts relative to the bar"><span>Bar</span></div>
+<div><h3>Choose a start to replay its paths</h3>
+
+<div class="outcomes"><button data-group="gained">64 · RL only</button><button data-group="both">55 · Both</button><button data-group="lost">2 · Program only</button><button data-group="neither">7 · Neither</button></div>
+<button id="all">Show all starts</button>
+</div></div>
+</details>
+<noscript>Enable JavaScript to explore the rollouts.</noscript>
+</section>
+<section id="method">
+<h2>How the program guides exploration</h2>
+<p>Choose where RL starts practicing.</p>
+<div class="choices" aria-label="Illustrative curriculum">
+<button data-start="2" aria-pressed="true">Near the goal</button>
+<button data-start="1" aria-pressed="false">After grasp</button>
+<button data-start="0" aria-pressed="false">From the start</button>
+</div>
+<div class="trajectory">
+<figure><img src="insert-0.webp" alt="Peg and socket on the table"><figcaption>Reach</figcaption></figure>
+<figure><img src="insert-1.webp" alt="The robot grips the peg"><figcaption>Grasp</figcaption></figure>
+<figure><img src="insert-2.webp" alt="Both grippers align the parts"><figcaption>Align</figcaption></figure>
+<figure><img src="insert-3.webp" alt="Peg inside socket"><figcaption>Insert</figcaption></figure>
+</div>
+<div class="track"><span id="prefix">Code</span><span>RL policy →</span></div>
+<label class="hint"><input type="checkbox" checked> Start with a short scripted prefix</label>
+
+<small>Unassisted successes move the restart earlier.</small>
+</section>
+<section id="guidance">
+<h2>Why try the grasp again?</h2>
+<p>Progress depends on the current physical state. Losing the grasp removes credit for dependent stages.</p>
+<div class="sequence">
+<figure><img src="pin-rl-0.webp" alt="Gripper above the fallen bar"><figcaption>Grasp lost</figcaption></figure>
+<figure><img src="pin-rl-2.webp" alt="Robot lifts the bar again"><figcaption>Credit restored</figcaption></figure>
+<figure><img src="pin-rl-3.webp" alt="Pin removed from bar"><figcaption>Task complete</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>When should the actor copy the code?</h2>
+
+<div class="choices"><button data-copy="yes" aria-pressed="true">Critic favors code</button><button data-copy="no" aria-pressed="false">Policy scores as high or higher</button></div>
+<div class="flow">
+<span>Scripted transition</span><span>→</span><strong>Critic update</strong>
+<span>Program action</span><span id="gate">→</span><strong id="loss" aria-live="polite">Imitation loss on</strong>
+</div>
+<p>On Ring Hang, the final checkpoint accepted 5.7% of hints and recovered in 98.9% of slip probes.</p>
+</section>
+<section>
+<h2>How much does each scaffold help?</h2>
+<p>Millions of simulation steps to the Ring Hang quality and safety criterion. Shorter is faster.</p>
+<div class="ablation">
+<span>Full CodeScaff</span><meter min="0" max="315" value="197">197</meter><b>197M</b>
+<span>Without stage progress</span><meter min="0" max="315" value="275">275</meter><b>275M</b>
+<span>Without guided prefixes</span><meter min="0" max="315" value="315">315</meter><b>315M</b>
+</div>
+<small>Paper, Table 1. Plain RL did not reach the criterion within the training budget.</small>
+</section>
+<section>
+<h2>Ring Hang across different starts</h2><div class="wall">
+<video controls muted loop playsinline preload="metadata" src="ring-adr_00.mp4" aria-label="Ring Hang trial 1"></video>
+<video controls muted loop playsinline preload="metadata" src="ring-adr_02.mp4" aria-label="Ring Hang trial 2"></video>
+<video controls muted loop playsinline preload="metadata" src="ring-adr_05.mp4" aria-label="Ring Hang trial 3"></video>
+<video controls muted loop playsinline preload="metadata" src="ring-adr_11.mp4" aria-label="Ring Hang trial 4"></video>
+</div>
+
+</section>
+<section>
+<h2>From teacher to robot</h2>
+<p>The visual student learns from teacher rollouts and corrective action chunks at states it visits. Across four real tasks, corrections raised success from 83 to 104 of 120 trials.</p>
+</section>
+<section id="real2sim">
+<h2>Real2Sim</h2>
+<p>Drag to compare.</p>
+<div class="gallery">
+<div class="compare">
+<img id="sim" src="table-sim.webp" alt="Rendered round table">
+<img id="real" src="table-real.webp" alt="Photograph of the round table">
+<span>Real</span><span>Simulation</span>
+<input type="range" min="0" max="100" value="50" aria-label="Percentage of real image shown">
+</div>
+<div id="views" aria-label="Camera views"></div>
+</div>
+</section>
+</main>
+<footer><a href="https://aus.bot/research/">More research from PAIR Lab ↗</a></footer>
+<script src="views.js?v=materials"></script>
+<script src="traces.js?v=scene1"></script>
+</body></html>
