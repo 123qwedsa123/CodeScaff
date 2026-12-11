@@ -78,16 +78,17 @@ document.querySelector('.hint input').onchange = event => {
 
 // A single video keeps the two views together through seeks and fullscreen.
 const rollout = document.querySelector('#rollout');
+const videoBase = new URL('.', rollout.src);
 const mediaVersion = new URL(rollout.src).search;
 for (const button of document.querySelectorAll('[data-task]')) {
   button.onclick = () => {
-    const file = 'demos/' + button.dataset.task;
+    const task = button.dataset.task;
     if (button.getAttribute('aria-pressed') === 'true') {
       rollout.currentTime = 0;
     } else {
       choose(button);
-      rollout.poster = file + '-poster.webp' + mediaVersion;
-      rollout.src = 'https://raw.githubusercontent.com/123qwedsa123/CodeScaff/media/' + file + '.mp4' + mediaVersion;
+      rollout.poster = 'teacher-demos/' + task + '-poster.webp' + mediaVersion;
+      rollout.src = new URL(task + '.mp4' + mediaVersion, videoBase).href;
       rollout.setAttribute('aria-label', button.innerText.replace(/\n/g,' '));
     }
     rollout.play().catch(() => {}); // Native controls remain available.

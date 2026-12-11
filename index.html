@@ -41,21 +41,21 @@
 </section>
 <section id="videos">
 <h2>10 tasks in simulation · 6 on the robot</h2>
-<p>Choose a task. In paired videos, simulation is on the left and the real robot is on the right. The robot uses a vision policy trained entirely in simulation.</p>
-<video id="rollout" controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/123qwedsa123/CodeScaff/media/demos/ring.mp4?v=materials" poster="demos/ring-poster.webp?v=materials" aria-label="Ring Hang (Sim + Real)"></video>
+<p>The RL teacher performs all ten tasks in simulation. For six tasks, the right panel shows the vision policy running on the real robot.</p>
+<video id="rollout" controls muted loop playsinline preload="metadata" src="https://raw.githubusercontent.com/123qwedsa123/CodeScaff/media/teacher-demos/ring.mp4?v=teacher1" poster="teacher-demos/ring-poster.webp?v=teacher1" aria-label="Ring Hang (Sim + Real)"></video>
 <div id="tasks" role="group" aria-label="Choose a rollout">
-<button data-task="ring" aria-pressed="true"><img src="demos/ring.webp?v=materials" alt="">Ring Hang<span>(Sim + Real)</span></button>
-<button data-task="plug" aria-pressed="false"><img src="demos/plug.webp?v=materials" alt="">Pin Extract<span>(Sim + Real)</span></button>
-<button data-task="insert" aria-pressed="false"><img src="demos/insert.webp?v=materials" alt="">Insert<span>(Sim + Real)</span></button>
-<button data-task="crate_flip" aria-pressed="false"><img src="demos/crate_flip.webp?v=materials" alt="">Crate Flip<span>(Sim + Real)</span></button>
-<button data-task="hook" aria-pressed="false"><img src="demos/hook.webp?v=materials" alt="">Tool Hook<span>(Sim + Real)</span></button>
-<button data-task="carry" aria-pressed="false"><img src="demos/carry.webp?v=materials" alt="">Carry<span>(Sim + Real)</span></button>
-<button data-task="drawer" aria-pressed="false"><img src="demos/drawer.webp?v=materials" alt="">Drawer<span>(Sim)</span></button>
-<button data-task="knob" aria-pressed="false"><img src="demos/knob.webp?v=materials" alt="">Knob Turn<span>(Sim)</span></button>
-<button data-task="microwave" aria-pressed="false"><img src="demos/microwave.webp?v=materials" alt="">Microwave<span>(Sim)</span></button>
-<button data-task="stow" aria-pressed="false"><img src="demos/stow.webp?v=materials" alt="">Stow<span>(Sim)</span></button>
+<button data-task="ring" aria-pressed="true"><img src="teacher-demos/ring.webp?v=teacher1" alt="">Ring Hang<span>(Sim + Real)</span></button>
+<button data-task="plug" aria-pressed="false"><img src="teacher-demos/plug.webp?v=teacher1" alt="">Pin Extract<span>(Sim + Real)</span></button>
+<button data-task="insert" aria-pressed="false"><img src="teacher-demos/insert.webp?v=teacher1" alt="">Insert<span>(Sim + Real)</span></button>
+<button data-task="crate_flip" aria-pressed="false"><img src="teacher-demos/crate_flip.webp?v=teacher1" alt="">Crate Flip<span>(Sim + Real)</span></button>
+<button data-task="hook" aria-pressed="false"><img src="teacher-demos/hook.webp?v=teacher1" alt="">Tool Hook<span>(Sim + Real)</span></button>
+<button data-task="carry" aria-pressed="false"><img src="teacher-demos/carry.webp?v=teacher1" alt="">Carry<span>(Sim + Real)</span></button>
+<button data-task="drawer" aria-pressed="false"><img src="teacher-demos/drawer.webp?v=teacher1" alt="">Drawer<span>(Sim)</span></button>
+<button data-task="knob" aria-pressed="false"><img src="teacher-demos/knob.webp?v=teacher1" alt="">Knob Turn<span>(Sim)</span></button>
+<button data-task="microwave" aria-pressed="false"><img src="teacher-demos/microwave.webp?v=teacher1" alt="">Microwave<span>(Sim)</span></button>
+<button data-task="stow" aria-pressed="false"><img src="teacher-demos/stow.webp?v=teacher1" alt="">Stow<span>(Sim)</span></button>
 </div>
-<small>Wide view, then close-up. Separate trials, edited for timing.</small>
+<small>Simulation switches from the external camera to the head camera. Paired panels show separate trials.</small>
 </section>
 <section id="paths">
 <h2>Replay the gripper paths</h2>
@@ -170,7 +170,7 @@
 </section>
 </main>
 <footer><a href="https://aus.bot/research/">More research from PAIR Lab ↗</a></footer>
-<script src="views.js?v=materials"></script>
+<script src="views.js?v=teacher1"></script>
 <script src="traces.js?v=realtime"></script>
 <script src="rollouts/wall.js?v=realtime"></script>
 </body></html>
