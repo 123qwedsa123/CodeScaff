@@ -8,6 +8,51 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tasks = ['ring','plug','insertion','crate_flip','hook','carry','drawer','knob','microwave','stow'];
   let active, pinned = false, timer;
+  // Keep the original replay available while the release video loads or stalls.
+  let pending, hd;
+  function resetHD() {
+    clearTimeout(pending);
+    preview.classList.remove('show-hd');
+    if (!hd) return;
+    const old = hd;
+    hd = null;
+    old.onloadedmetadata = old.onplaying = old.onwaiting = old.onerror = null;
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
+    old.remove();
+  }
+  function loadHD(cell) {
+    if (active !== cell) return;
+    const video = document.createElement('video');
+    hd = video;
+    video.className = 'hd-replay';
+    video.loop = video.muted = video.playsInline = true;
+    video.onloadedmetadata = () => {
+      if (hd !== video) return;
+      video.currentTime = player.currentTime % video.duration;
+      video.play().catch(() => { if (hd === video) resetHD(); });
+    };
+    video.onplaying = () => {
+      if (hd !== video) return;
+      preview.classList.add('show-hd');
+      player.pause();
+    };
+    video.onwaiting = () => {
+      if (hd !== video || !preview.classList.contains('show-hd')) return;
+      player.currentTime = video.currentTime;
+      player.play().catch(() => {});
+      preview.classList.remove('show-hd');
+    };
+    video.onerror = () => {
+      if (hd !== video) return;
+      if (Number.isFinite(video.currentTime) && player.paused) player.currentTime = video.currentTime;
+      resetHD();
+      player.play().catch(() => {});
+    };
+    player.parentElement.append(video);
+    video.src = cell.dataset.hd;
+  }
   const visible = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (isIntersecting && !reduced.matches) {
@@ -17,6 +62,7 @@
     }
   });
   function hide() {
+    resetHD();
     clearTimeout(timer);
     active?.classList.remove('active');
     active = null;
@@ -38,6 +84,8 @@
     clearTimeout(timer);
     pinned = lock;
     if (active !== cell) {
+      resetHD();
+      pending = setTimeout(() => loadHD(cell), 300);
       active?.classList.remove('active');
       active = cell;
       cell.classList.add('active');
@@ -67,6 +115,7 @@
       const cell = document.createElement('button');
       cell.setAttribute('aria-label', name + ' · ' + (i + 1) + ' / 64');
       cell.dataset.src = 'https://raw.githubusercontent.com/123qwedsa123/CodeScaff/media/' + base + i + '.mp4?v=realtime';
+      cell.dataset.hd = 'https://github.com/123qwedsa123/CodeScaff/releases/download/rollouts-native-hd-v1/' + task + '-' + i + '.mp4';
       cell.tabIndex = i === 0 ? 0 : -1;
       cell.onpointerenter = e => {
         if (e.pointerType !== 'mouse' || pinned) return;

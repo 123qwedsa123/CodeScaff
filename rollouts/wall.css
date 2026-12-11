@@ -26,3 +26,7 @@
 nav { flex-wrap:wrap }
 .trial-crop video { aspect-ratio:8/3 }
 @media(max-width:650px) { .trial-caption button { min-height:40px } }
+
+.trial-crop .hd-replay { position:absolute; inset:0 auto auto 0; opacity:0 }
+.show-hd .hd-replay { opacity:1 }
+@media(min-width:1081px) { .trial-preview { width:min(47vw,840px,88vh) } }
