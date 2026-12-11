@@ -12,7 +12,13 @@ a:hover { text-decoration:underline }
 h1,h2,.title { line-height:1.13; text-wrap:balance }
 h1 { font-size:clamp(50px,6vw,78px); margin:0; letter-spacing:-.06em }
 .title { font-size:clamp(20px,2.2vw,29px); margin:12px auto; max-width:850px }
-.intro p:last-child { font-size:15px; color:#c7d9df; margin-bottom:0 }
+.intro .authors { font-size:15px; color:#c7d9df; margin-bottom:0 }
+.paper-link {
+ display:inline-block; max-width:100%; margin-top:18px; padding:12px 32px;
+ border-radius:10px; background:#fff; color:#112931; font-size:20px; font-weight:750;
+}
+.paper-link:hover { background:#dcf3ed; text-decoration:underline }
+.paper-link:focus-visible { outline:3px solid #ffab61; outline-offset:4px }
 section,footer { padding:42px 0; border-bottom:1px solid #d9ded9 }
 h2 { font-size:clamp(27px,3vw,39px); letter-spacing:-.035em; margin:0 0 14px }
 p { margin:12px 0 }
