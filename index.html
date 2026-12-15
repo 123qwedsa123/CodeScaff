@@ -5,28 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CodeScaff | The University of Sydney</title>
 <meta name="description" content="From agent-written programs to zero-shot mobile bimanual visuomotor policies. Explore ten simulated tasks and six real robot comparisons.">
-<link rel="stylesheet" href="styles.css?v=paper1">
+<link rel="stylesheet" href="styles.css?v=gripper1">
 <link rel="stylesheet" href="rollouts/wall.css?v=native1">
 </head>
 <body>
 <header>
-<nav><a class="brand" href="#">CodeScaff</a><a href="#videos">10 demos</a><a href="#training">Training</a><a href="#paths">Trajectories</a><a href="#rollouts">640 rollouts</a><a href="https://github.com/123qwedsa123/CodeScaff">GitHub</a><a href="https://aus.bot/research/">PAIR Lab</a></nav>
+<nav aria-label="Project">
+  <a class="brand" href="#">CodeScaff</a>
+  <div class="sections">
+    <a href="#training">Training</a>
+    <a href="#videos">10 demos</a>
+    <a href="#paths">Trajectories</a>
+    <a href="#rollouts">640 rollouts</a>
+  </div>
+  <div class="resources">
+    <a href="https://github.com/123qwedsa123/CodeScaff">GitHub <span aria-hidden="true">↗</span></a>
+    <a href="https://aus.bot/research/">PAIR Lab <span aria-hidden="true">↗</span></a>
+  </div>
+</nav>
 <div class="intro">
 <h1>CodeScaff</h1>
-<p class="title">From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies</p>
+<p class="title">From Agent-Written Programs to <span>Zero-Shot</span> Mobile Bimanual Visuomotor Policies</p>
 <p class="authors">Jinhe Tang, Yuhao Wei, Ruixiao Dai, Yanan Zhou, Weiming Zhi<br>The University of Sydney</p>
 <a class="paper-link" href="https://arxiv.org/abs/2612.16912">Paper (arXiv)</a>
 </div>
 </header>
 <main>
 <section id="recovery">
-<h2>Learning to recover beyond the code</h2>
-<p><strong>Pin Extract.</strong> In both trials, the simulator adds noise to arm commands at each control step. About once every two seconds, it also perturbs arm motion and applies brief forces and torques to the objects.</p>
+<h2>Can the robot recover when the bar slips?</h2>
+<p><strong>Pin Extract.</strong> One gripper must hold the orange bar while the other pulls out the gray pin.</p>
+<p class="guide">In each video, the line traces one gripper’s path. The dot marks its current position.</p>
 <div class="demos">
-<figure><video controls muted loop playsinline preload="metadata" poster="pin-gap-2.webp" src="slip-program.mp4"></video><figcaption>Program · Cannot recover after the bar slips</figcaption></figure>
-<figure><video controls muted loop playsinline preload="metadata" poster="pin-rl-3.webp" src="slip-teacher.mp4"></video><figcaption>RL teacher · Re-grasps and extracts the pin</figcaption></figure>
+  <figure>
+    <div class="trace-key">
+      <strong>Program</strong>
+      <span><svg viewBox="0 0 42 18" aria-hidden="true"><path d="M2 15C15 15 12 3 22 6S29 15 38 5"/><circle cx="38" cy="5" r="4"/></svg>Gripper path</span>
+    </div>
+    <video controls muted loop playsinline preload="metadata" poster="slip-program.webp" src="slip-program.mp4" aria-label="Program misses the bar" aria-describedby="miss"></video>
+    <figcaption id="miss"><strong>Missed grasp.</strong> The gripper closes beside the bar. The orange line shows it lifting away empty.</figcaption>
+  </figure>
+  <figure>
+    <div class="trace-key">
+      <strong>RL teacher</strong>
+      <span><svg viewBox="0 0 42 18" aria-hidden="true"><path d="M2 15C15 15 12 3 22 6S29 15 38 5"/><circle cx="38" cy="5" r="4"/></svg>Gripper path</span>
+    </div>
+    <video controls muted loop playsinline preload="metadata" poster="slip-teacher.webp" src="slip-teacher.mp4" aria-label="RL teacher recovers the bar and extracts the pin" aria-describedby="retry"></video>
+    <figcaption id="retry"><strong>Successful retry.</strong> The blue-green line loops back as the gripper grasps the bar again. The other gripper pulls the pin free.</figcaption>
+  </figure>
 </div>
-<small>Two separate trials at half speed with different disturbances. Lines trace gripper motion.</small>
+<small>Two separate simulations at half speed with different disturbances. The simulator adds noise to arm commands at each step. About every two seconds, it also perturbs arm motion and applies brief forces and torques to the objects.</small>
 </section>
 <section id="training">
 <h2>More starts succeed as RL learns</h2>
