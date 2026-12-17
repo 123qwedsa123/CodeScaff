@@ -18,7 +18,8 @@ from typing import Any, Callable
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader
+from torch.nn.parallel import DistributedDataParallel
+from torch.utils.data import DataLoader, DistributedSampler
 
 from codescaff.distill.dataset import PolicyDataContract, VisualDemoDataset, VisualEpisode
 from codescaff.distill.policy import (
@@ -26,6 +27,7 @@ from codescaff.distill.policy import (
     VisualPolicyConfig,
     average_checkpoints_swa,
 )
+from codescaff.distributed import rank, resolve_device, world_size
 from codescaff.robot.mujoco_env import GenericMujocoEnv
 
 
@@ -56,12 +58,6 @@ class VisualBCConfig:
     hidden_dim: int = 192
     seed: int = 0
     device: str = "auto"
-
-
-def _resolve_device(device: str) -> torch.device:
-    if device == "auto":
-        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    return torch.device(device)
 
 
 def collect_teacher_visual_demos(
@@ -169,7 +165,7 @@ def train_visual_bc(
         raise ValueError("Cannot train visual BC on an empty VisualDemoDataset.")
 
     torch.manual_seed(int(cfg.seed))
-    device = _resolve_device(cfg.device)
+    device = resolve_device(cfg.device)
 
     if init_policy is None:
         p_cfg = VisualPolicyConfig(
@@ -187,10 +183,17 @@ def train_visual_bc(
     else:
         policy = deepcopy(init_policy).to(device)
 
+    sampler = None
+    model = policy
+    if world_size() > 1:
+        sampler = DistributedSampler(dataset, seed=int(cfg.seed))
+        model = DistributedDataParallel(policy, device_ids=[device] if device.type == "cuda" else None)
+
     loader = DataLoader(
         dataset,
         batch_size=min(int(cfg.batch_size), len(dataset)),
-        shuffle=True,
+        sampler=sampler,
+        shuffle=sampler is None,
         drop_last=False,
     )
     optimizer = torch.optim.AdamW(
@@ -209,14 +212,16 @@ def train_visual_bc(
 
     policy.train()
     for ep in range(int(cfg.epochs)):
-        total_loss = 0.0
+        if sampler is not None:
+            sampler.set_epoch(ep)
+        total_loss = torch.zeros((), device=device)
         n_batches = 0
         for batch in loader:
             imgs = {k: v.to(device, non_blocking=True) for k, v in batch["images"].items()}
             state = batch["state"].to(device, non_blocking=True)
             target = batch["action_chunk"].to(device, non_blocking=True)
 
-            pred = policy(imgs, state)
+            pred = model(imgs, state)
             if cfg.loss_type == "mse":
                 loss = F.mse_loss(pred, target)
             else:
@@ -228,11 +233,13 @@ def train_visual_bc(
                 torch.nn.utils.clip_grad_norm_(policy.parameters(), float(cfg.grad_clip_norm))
             optimizer.step()
 
-            total_loss += float(loss.detach().cpu().item())
+            total_loss += loss.detach()
             n_batches += 1
 
         scheduler.step()
-        mean_loss = total_loss / max(n_batches, 1)
+        if sampler is not None:
+            torch.distributed.all_reduce(total_loss)
+        mean_loss = total_loss.item() / (n_batches * world_size())
         epoch_losses.append(mean_loss)
         if ep >= swa_start:
             swa_snapshots.append({k: v.detach().cpu().clone() for k, v in policy.state_dict().items()})
@@ -243,7 +250,7 @@ def train_visual_bc(
     policy.eval()
 
     bundle_path: str | None = None
-    if out_dir is not None:
+    if out_dir is not None and rank() == 0:
         bundle_path = str(policy.save_bundle(out_dir, dataset.contract))
 
     metrics = {

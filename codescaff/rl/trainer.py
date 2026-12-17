@@ -10,17 +10,18 @@ Connects all Stage 1 CodeScaff components into one clean, portable loop:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 import numpy as np
 import torch
 
+from codescaff.distributed import rank, resolve_device, world_size
 from codescaff.rl.curriculum import (
+    SRC_MAIN,
     PerDemoRFCLCurriculum,
     RFCLCurriculumConfig,
-    SRC_MAIN,
     derive_auto_params,
 )
 from codescaff.rl.demo_guide import DemoGuideConfig, DemoGuideController
@@ -32,6 +33,7 @@ from codescaff.rl.flash_sac import (
 )
 from codescaff.rl.recipe import ALL_TEACHER_PRESETS, DEFAULT_PRESET
 from codescaff.robot.mujoco_env import VectorMujocoEnv
+from codescaff.robot.warp_env import WarpMujocoEnv
 
 
 @dataclass
@@ -59,12 +61,6 @@ class TrainerConfig:
     flash_sac: FlashSACConfig = field(default_factory=FlashSACConfig)
     curriculum: RFCLCurriculumConfig = field(default_factory=RFCLCurriculumConfig)
     demo_guide: DemoGuideConfig = field(default_factory=DemoGuideConfig)
-
-
-def resolve_device(device: str = "auto") -> torch.device:
-    if device == "auto":
-        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    return torch.device(device)
 
 
 def build_offline_demo_buffer(
@@ -122,7 +118,7 @@ class FlashRFCLTrainer:
 
     def __init__(
         self,
-        env: VectorMujocoEnv,
+        env: VectorMujocoEnv | WarpMujocoEnv,
         table: Mapping[str, np.ndarray | torch.Tensor],
         cfg: TrainerConfig | None = None,
         eval_env: VectorMujocoEnv | None = None,
@@ -134,8 +130,9 @@ class FlashRFCLTrainer:
         self.on_log = on_log
         self.device = resolve_device(self.cfg.device)
 
-        torch.manual_seed(int(self.cfg.seed))
-        np.random.seed(int(self.cfg.seed))
+        worker_seed = int(self.cfg.seed) + rank()
+        torch.manual_seed(worker_seed)
+        np.random.seed(worker_seed)
 
         # Apply preset defaults onto sub-configs only where caller kept dataclass defaults
         preset = ALL_TEACHER_PRESETS.get(self.cfg.preset, {})
@@ -177,16 +174,18 @@ class FlashRFCLTrainer:
             T=self.table_tensors,
             device=self.device,
             cfg=self.cfg.curriculum,
-            seed=self.cfg.seed,
+            seed=worker_seed,
             control_dt=self.env.control_dt,
         )
         self.demo_guide = DemoGuideController(
             table=self.table_tensors,
             num_worlds=self.env.num_envs,
             action_dim=self.env.action_dim,
-            cfg=self.cfg.demo_guide,
+            cfg=replace(self.cfg.demo_guide, seed=self.cfg.demo_guide.seed + rank()),
             device=self.device,
         )
+        if world_size() > 1:
+            self.cfg.flash_sac = replace(self.cfg.flash_sac, sync_mode="grad")
         self.agent = FlashSACAgent(
             actor_obs_dim=self.env.actor_obs_dim,
             critic_obs_dim=self.env.critic_obs_dim,
@@ -195,6 +194,7 @@ class FlashRFCLTrainer:
             cfg=self.cfg.flash_sac,
             device=self.device,
         )
+        self.agent.sync_distributed(broadcast_from_0=True)
         self.buffer = AsymmetricTorchNStepBuffer(
             actor_obs_dim=self.env.actor_obs_dim,
             critic_obs_dim=self.env.critic_obs_dim,
@@ -226,7 +226,7 @@ class FlashRFCLTrainer:
         self._world_gen = torch.full((w,), -1, dtype=torch.long, device=self.device)
         self._world_coh = torch.full((w,), -1, dtype=torch.long, device=self.device)
 
-    def _reset_worlds(self, world_ids: list[int]) -> tuple[torch.Tensor, torch.Tensor]:
+    def _reset_worlds(self, world_ids: list[int] | torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """Draw curriculum start rows, reset MuJoCo worlds, and assign JSRL demo prefixes."""
         n = len(world_ids)
         rows = self.curriculum.draw(n)
@@ -247,10 +247,11 @@ class FlashRFCLTrainer:
         else:
             self._world_coh[w_t] = -1
 
-        rows_np = rows.detach().cpu().numpy()
-        qpos_batch = self.table_qpos_np[rows_np]
-        qvel_batch = self.table_qvel_np[rows_np]
-        self.env.reset_to_qpos(world_ids, qpos_batch, qvel_batch)
+        if isinstance(self.env, WarpMujocoEnv):
+            self.env.reset_to_qpos(w_t, self.table_tensors["qpos"][rows], self.table_tensors["qvel"][rows])
+        else:
+            rows_np = rows.detach().cpu().numpy()
+            self.env.reset_to_qpos(world_ids, self.table_qpos_np[rows_np], self.table_qvel_np[rows_np])
         self.demo_guide.on_reset(w_t, rows)
         return self.env.get_actor_critic_obs()
 
@@ -265,7 +266,7 @@ class FlashRFCLTrainer:
     ) -> dict[str, Any]:
         """Evaluate the current teacher policy on full-horizon opening episodes."""
         n_ep = int(episodes if episodes is not None else self.cfg.eval_episodes)
-        eval_single = self.eval_env.envs[0]
+        eval_single = self.eval_env.reference if isinstance(self.eval_env, WarpMujocoEnv) else self.eval_env.envs[0]
         rng = np.random.default_rng(int(self.cfg.seed) + 777)
 
         if opening_qpos is None:
@@ -335,6 +336,7 @@ class FlashRFCLTrainer:
 
         env_steps = 0
         grad_updates = 0
+        replay_ready = False
         episodes_finished = 0
         episodes_won = 0
         history: list[dict[str, Any]] = []
@@ -352,16 +354,14 @@ class FlashRFCLTrainer:
 
             exec_act_t, is_demo_act_t = self.demo_guide.override_actions(raw_act_t)
 
-            _, rew_t, term_t, trunc_t, infos = self.env.step(exec_act_t)
+            _, rew_t, term_t, trunc_t, _ = self.env.step(exec_act_t)
             na_obs_t, nc_obs_t = self.env.get_actor_critic_obs()
             env_steps += self.env.num_envs
 
             rew_t = rew_t.to(self.device)
             term_t = term_t.to(self.device)
             trunc_t = trunc_t.to(self.device)
-            won_t = torch.as_tensor(
-                [bool(info.get("success", False)) for info in infos], dtype=torch.bool, device=self.device
-            )
+            won_t = term_t  # Both backends terminate only on success.
 
             if self.agent.reward_normalizer is not None:
                 self.agent.reward_normalizer.update_reward_stats(rew_t, term_t, trunc_t)
@@ -404,12 +404,20 @@ class FlashRFCLTrainer:
                     )
 
                 self.agent.reset_noise(done_mask)
-                reset_list = [int(i) for i in done_ids.detach().cpu().tolist()]
-                na_obs_t, nc_obs_t = self._reset_worlds(reset_list)
+                reset_ids = done_ids if isinstance(self.env, WarpMujocoEnv) else done_ids.tolist()
+                na_obs_t, nc_obs_t = self._reset_worlds(reset_ids)
 
             a_obs_t, c_obs_t = na_obs_t, nc_obs_t
 
-            if self.buffer.can_sample():
+            self.curriculum.sync()
+            # A worker must never enter a gradient collective before its peers.
+            if not replay_ready:
+                replay_ready = self.buffer.can_sample()
+                if world_size() > 1:
+                    ready = torch.tensor(int(replay_ready), device=self.device)
+                    torch.distributed.all_reduce(ready, op=torch.distributed.ReduceOp.MIN)
+                    replay_ready = bool(ready.item())
+            if replay_ready:
                 for _ in range(max(int(self.cfg.updates_per_step), 1)):
                     if self.offline_buffer is not None and self.cfg.rlpd_offline_frac > 0.0:
                         batch = sample_mixed_replay_batch(
@@ -419,6 +427,7 @@ class FlashRFCLTrainer:
                         res_frac = float(self.cfg.reservoir_frac) if self.buffer.res_len > 0 else 0.0
                         batch = self.buffer.sample(int(self.cfg.batch_size), reservoir_frac=res_frac)
                     last_losses = self.agent.update(batch)
+                    self.agent.sync_distributed()
                     grad_updates += 1
 
             if env_steps >= next_eval_at:
@@ -436,14 +445,14 @@ class FlashRFCLTrainer:
                     "losses": {k: float(v) for k, v in last_losses.items()},
                 }
                 history.append(rec)
-                if self.on_log is not None:
+                if self.on_log is not None and rank() == 0:
                     self.on_log(rec)
                 next_eval_at += max(int(self.cfg.eval_every), 1)
 
         final_eval = self.evaluate()
         final_cur = self.curriculum.stats()
         saved_ckpt: str | None = None
-        if checkpoint_path is not None:
+        if checkpoint_path is not None and rank() == 0:
             saved_ckpt = str(self.save_checkpoint(checkpoint_path, extra_meta={"final_eval": final_eval}))
 
         return {

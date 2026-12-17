@@ -23,6 +23,7 @@ from codescaff.distill.bc import VisualBCConfig, train_visual_bc
 from codescaff.distill.dataset import VisualDemoDataset, VisualEpisode
 from codescaff.distill.evaluate import EvalConfig, evaluate_visual_policy
 from codescaff.distill.policy import VisualActionChunkPolicy
+from codescaff.distributed import on_primary, rank
 from codescaff.robot.mujoco_env import GenericMujocoEnv
 
 
@@ -169,7 +170,7 @@ def run_dagger(
     eval_v = eval_qvel if eval_qpos is not None else opening_qvel
     eval_cfg = EvalConfig(episodes=min(16, len(eval_q)), exec_horizon=cfg.exec_horizon, seed=cfg.seed + 500)
 
-    baseline_eval = evaluate_visual_policy(env, best_student, eval_q, eval_v, cfg=eval_cfg)
+    baseline_eval = on_primary(evaluate_visual_policy, env, best_student, eval_q, eval_v, cfg=eval_cfg)
     best_score = float(baseline_eval["success_rate"])
     rounds_report: list[dict[str, Any]] = []
 
@@ -179,7 +180,8 @@ def run_dagger(
             if r < len(cfg.beta_schedule)
             else float(cfg.beta_schedule[-1] if cfg.beta_schedule else 0.0)
         )
-        new_eps, collect_stats = _collect_dagger_round_episodes(
+        new_eps, collect_stats = on_primary(
+            _collect_dagger_round_episodes,
             env=env,
             teacher_act_fn=teacher_act_fn,
             student=current_student,
@@ -204,7 +206,7 @@ def run_dagger(
             out_dir=round_out,
         )
 
-        round_eval = evaluate_visual_policy(env, candidate_student, eval_q, eval_v, cfg=eval_cfg)
+        round_eval = on_primary(evaluate_visual_policy, env, candidate_student, eval_q, eval_v, cfg=eval_cfg)
         score = float(round_eval["success_rate"])
         accepted = score >= (best_score - float(cfg.accept_tolerance))
         if accepted:
@@ -228,7 +230,7 @@ def run_dagger(
         )
 
     best_bundle_dir: str | None = None
-    if out_dir is not None:
+    if out_dir is not None and rank() == 0:
         best_bundle_dir = str(best_student.save_bundle(Path(out_dir) / "best_student", pooled.contract))
 
     summary = {

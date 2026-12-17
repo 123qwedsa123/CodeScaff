@@ -6,6 +6,7 @@ from typing import Any, Mapping
 
 import mujoco
 import numpy as np
+import torch
 
 from codescaff.robot.mujoco_env import GenericMujocoEnv, TaskHooks
 
@@ -62,6 +63,24 @@ def make_reach_push_hooks(
         obs_fn=obs_fn,
         max_steps=int(max_steps),
     )
+
+
+def make_warp_task(goal_xy=GOAL_XY, goal_radius=GOAL_RADIUS):
+    """Batched counterpart of the public reach-push observation and reward hooks."""
+    goal = None
+
+    def task(env):
+        nonlocal goal
+        if goal is None or goal.device != env.device:
+            goal = env.xpos.new_tensor(goal_xy)
+        model = env.reference.model
+        puck = env.xpos[:, model.body("puck").id, :2]
+        tip = env.site_xpos[:, model.site("ee_tip").id, :2]
+        delta = goal - puck
+        won = torch.linalg.vector_norm(delta, dim=1) <= goal_radius
+        return torch.cat((delta, puck - tip), 1), torch.where(won, 1.0, -0.005), won
+
+    return task
 
 
 class GraphAsPolicyPushScaffold:

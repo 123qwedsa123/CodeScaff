@@ -18,6 +18,8 @@ python -m codescaff robot-info --robot examples/reach_push_arm/robot.yaml
 python -m codescaff audit-urdf --robot examples/reach_push_arm/robot.yaml
 python -m codescaff show-config --task examples/reach_push_arm/task.yaml
 
-# 2. Run the full 5-stage pipeline (completes in ~30-60s on CPU or GPU)
+# 2. Run the full 5-stage pipeline
 python -m examples.reach_push_arm.run_end_to_end --out ./runs/reach_push_arm
 ```
+
+[CUDA, Warp and multi-GPU commands](../../README.md#cuda-mujoco-warp-and-multi-gpu-training)

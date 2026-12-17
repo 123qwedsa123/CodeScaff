@@ -28,6 +28,8 @@ python -m codescaff show-config --task examples/reach_push_arm/task.yaml
 python -m examples.reach_push_arm.run_end_to_end --out ./runs/reach_push_arm
 ```
 
+[CUDA, MuJoCo Warp y entrenamiento con varias GPU](README.md#cuda-mujoco-warp-and-multi-gpu-training)
+
 Consulta `runs/reach_push_arm/summary.json` para comprobar la separación de los estados iniciales de entrenamiento y evaluación, el aprendizaje visual y la evaluación en bucle cerrado. Para reproducir cada experimento del artículo también se necesitan el robot, la escena y la configuración correspondientes.
 
 ## Etapas del entrenamiento

@@ -25,6 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+warp = ["mujoco>=3.16,<4", "mujoco-warp>=3.17,<4"]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",

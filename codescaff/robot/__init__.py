@@ -35,8 +35,10 @@ from codescaff.robot.terms import (
     one_arm,
 )
 from codescaff.robot.urdf_audit import AuditCheck, AuditReport, audit_robot_model
+from codescaff.robot.warp_env import WarpMujocoEnv
 
 __all__ = [
+    "WarpMujocoEnv",
     "ARM_GROUP_L2",
     "ActionSpaceSpec",
     "AuditCheck",

@@ -28,6 +28,8 @@ python -m codescaff show-config --task examples/reach_push_arm/task.yaml
 python -m examples.reach_push_arm.run_end_to_end --out ./runs/reach_push_arm
 ```
 
+[CUDA、MuJoCo Warp とマルチ GPU 学習](README.md#cuda-mujoco-warp-and-multi-gpu-training)
+
 結果は `runs/reach_push_arm/summary.json` に保存されます。訓練用と評価用の初期状態の分離、視覚方策の学習、閉ループ評価を確認できます。論文の各実験を再現するには、対応するロボット、シーン、実験設定も必要です。
 
 ## 学習の流れ

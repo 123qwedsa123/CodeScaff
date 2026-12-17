@@ -16,8 +16,9 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import time
+from importlib.util import find_spec
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -35,6 +36,7 @@ from codescaff.distill import (
     run_dagger,
     train_visual_bc,
 )
+from codescaff.distributed import on_primary, rank, resolve_device, training_group, world_size
 from codescaff.gap import ScaffoldCollectionConfig, collect_scaffold_demos
 from codescaff.rl import (
     DemoGuideConfig,
@@ -47,10 +49,11 @@ from codescaff.robot import (
     GenericMujocoAdapter,
     GenericMujocoEnv,
     VectorMujocoEnv,
+    WarpMujocoEnv,
     audit_robot_model,
     load_robot_profile,
 )
-from examples.reach_push_arm.scaffold_program import GraphAsPolicyPushScaffold, make_reach_push_hooks
+from examples.reach_push_arm.scaffold_program import GraphAsPolicyPushScaffold, make_reach_push_hooks, make_warp_task
 
 
 def run_example(
@@ -63,10 +66,19 @@ def run_example(
     dagger_episodes: int = 6,
     dagger_epochs: int = 10,
     device: str = "auto",
+    backend: str = "auto",
     seed: int = 0,
     verbose: bool = True,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
+    device = str(resolve_device(device))
+    verbose = verbose and rank() == 0
+    if backend == "auto":
+        backend = "warp" if torch.device(device).type == "cuda" and find_spec("mujoco_warp") else "mujoco"
+    if verbose:
+        print(f"Training device={device}, teacher physics={backend}, workers={world_size()}")
+    if backend not in ("mujoco", "warp"):
+        raise ValueError(f"Unsupported simulator: {backend}")
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     example_dir = Path(__file__).resolve().parent
@@ -89,7 +101,8 @@ def run_example(
     # 1. Stage 0.5 — Graph-as-Policy scaffold demo collection
     # ------------------------------------------------------------------
     scaffold = GraphAsPolicyPushScaffold()
-    table, exam, gap_report = collect_scaffold_demos(
+    table, exam, gap_report = on_primary(
+        collect_scaffold_demos,
         env,
         scaffold,
         cfg=ScaffoldCollectionConfig(
@@ -115,7 +128,11 @@ def run_example(
     # ------------------------------------------------------------------
     # 2. Stage 1 — FlashSAC + Reverse/Forward Curriculum + Shared Frontier + JSRL
     # ------------------------------------------------------------------
-    vec_env = VectorMujocoEnv(profile, hooks, num_envs=num_envs, seed=seed + 10)
+    env_args = dict(num_envs=num_envs, seed=seed + 10 + rank(), device=device)
+    if backend == "warp":
+        vec_env = WarpMujocoEnv(profile, hooks, batch_task=make_warp_task(), **env_args)
+    else:
+        vec_env = VectorMujocoEnv(profile, hooks, **env_args)
     trainer_cfg = TrainerConfig(
         preset="unified",
         total_steps=int(rl_steps),
@@ -184,7 +201,8 @@ def run_example(
     # for the tiny fast smoke budget so Stages 3 & 4 always receive valid visual demonstrations.
     train_open_q = table["qpos"][fwd_mask]
     train_open_v = table["qvel"][fwd_mask]
-    rl_train_eval = evaluate_state_policy(
+    rl_train_eval = on_primary(
+        evaluate_state_policy,
         env,
         lambda obs, _s: rl_teacher_act(obs),
         train_open_q,
@@ -211,7 +229,8 @@ def run_example(
             scaffold.reset(env)
         return distill_expert_fn(obs)
 
-    visual_dataset, stage2_report = collect_teacher_visual_demos(
+    visual_dataset, stage2_report = on_primary(
+        collect_teacher_visual_demos,
         env,
         _distill_act,
         train_open_q,
@@ -252,7 +271,7 @@ def run_example(
         out_dir=out / "stage3_bc",
     )
     adapter = GenericMujocoAdapter()
-    contract_result = adapter.validate_deploy_contract(out / "stage3_bc", profile)
+    contract_result = on_primary(adapter.validate_deploy_contract, out / "stage3_bc", profile)
     assert contract_result["validated"] is True
 
     if verbose:
@@ -305,7 +324,8 @@ def run_example(
     # 6. Stage 5 — Held-Out Exam Evaluation Summary
     # ------------------------------------------------------------------
     exam_cfg = EvalConfig(episodes=len(exam["qpos"]), exec_horizon=3, seed=seed + 99)
-    eval_scaffold = evaluate_state_policy(
+    eval_scaffold = on_primary(
+        evaluate_state_policy,
         env,
         lambda obs, s: scaffold.act(env, obs, s),
         exam["qpos"],
@@ -313,20 +333,25 @@ def run_example(
         cfg=exam_cfg,
         on_episode_reset=lambda e, _i: scaffold.reset(e),
     )
-    eval_teacher = evaluate_state_policy(
+    eval_teacher = on_primary(
+        evaluate_state_policy,
         env,
         lambda obs, _s: rl_teacher_act(obs),
         exam["qpos"],
         exam["qvel"],
         cfg=exam_cfg,
     )
-    eval_bc = evaluate_visual_policy(env, bc_policy, exam["qpos"], exam["qvel"], cfg=exam_cfg)
-    eval_dagger = evaluate_visual_policy(env, dagger_student, exam["qpos"], exam["qvel"], cfg=exam_cfg)
+    eval_bc = on_primary(evaluate_visual_policy, env, bc_policy, exam["qpos"], exam["qvel"], cfg=exam_cfg)
+    eval_dagger = on_primary(evaluate_visual_policy, env, dagger_student, exam["qpos"], exam["qvel"], cfg=exam_cfg)
     env.close()
 
     elapsed_s = time.perf_counter() - t0
     summary = {
         "robot_id": profile.robot_id,
+        "device": str(trainer.device),
+        "physics_backend": backend,
+        "world_size": world_size(),
+        "global_env_steps": stage1_metrics["env_steps"] * world_size(),
         "elapsed_seconds": round(elapsed_s, 2),
         "distill_expert_source": distill_expert_name,
         "exam_disjoint": disjoint,
@@ -366,7 +391,8 @@ def run_example(
             "stage4_visual_dagger": eval_dagger,
         },
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if rank() == 0:
+        (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     if verbose:
         print(f"\n=== Held-Out Exam Evaluation ({len(exam['qpos'])} disjoint openings, {elapsed_s:.1f}s) ===")
@@ -389,20 +415,23 @@ def main() -> int:
     parser.add_argument("--dagger-episodes", type=int, default=6)
     parser.add_argument("--dagger-epochs", type=int, default=10)
     parser.add_argument("--device", type=str, default="auto")
+    parser.add_argument("--backend", choices=("auto", "mujoco", "warp"), default="auto")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    run_example(
-        args.out,
-        rl_steps=args.steps,
-        num_envs=args.num_envs,
-        bc_epochs=args.bc_epochs,
-        dagger_rounds=args.dagger_rounds,
-        dagger_episodes=args.dagger_episodes,
-        dagger_epochs=args.dagger_epochs,
-        device=args.device,
-        seed=args.seed,
-    )
+    with training_group(args.device) as device:
+        run_example(
+            args.out,
+            rl_steps=args.steps,
+            num_envs=args.num_envs,
+            bc_epochs=args.bc_epochs,
+            dagger_rounds=args.dagger_rounds,
+            dagger_episodes=args.dagger_episodes,
+            dagger_epochs=args.dagger_epochs,
+            device=str(device),
+            backend=args.backend,
+            seed=args.seed,
+        )
     return 0
 
 

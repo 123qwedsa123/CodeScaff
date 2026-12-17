@@ -64,7 +64,7 @@ python -m codescaff doctor
 
 ## Quick Start: Run the Minimal End-to-End Example
 
-The standalone 3-DoF tabletop reach-and-push example (`examples/reach_push_arm/`) requires **zero external assets** and runs all 5 CodeScaff stages in under a minute on CPU or GPU:
+The standalone 3-DoF tabletop reach-and-push example (`examples/reach_push_arm/`) requires **zero external assets** and runs all 5 CodeScaff stages on CPU or GPU:
 
 ```bash
 # 1. Inspect and audit the example robot model
@@ -86,6 +86,26 @@ This verifies:
 - Stage 5 Held-out exam evaluation (`runs/reach_push_arm/summary.json`)
 
 ---
+
+## CUDA, MuJoCo Warp and multi-GPU training
+
+Install a CUDA-enabled build of PyTorch, then run from the repository root.
+
+```bash
+python -m pip install -e ".[warp]"
+# Single GPU
+python -m examples.reach_push_arm.run_end_to_end --device cuda --backend warp --out runs/warp
+# Two GPUs on one host
+torchrun --standalone --nproc-per-node=2 -m examples.reach_push_arm.run_end_to_end --device cuda --backend warp --out runs/ddp
+```
+
+The example selects Warp automatically when CUDA and the optional backend are available. Use `--backend mujoco` for CPU physics, or `--device cpu` to run entirely on CPU with a software rendering backend. The first Warp run may take extra time to compile kernels.
+
+- Stage 1 runs batched MuJoCo Warp physics on each GPU. FlashSAC averages actor, critic and temperature gradients across workers and synchronizes curriculum outcomes and normalization statistics.
+- Visual BC and DAgger fine-tuning use PyTorch DistributedDataParallel and a distributed sampler. Rank 0 collects the small example datasets, renders cameras, selects students and writes the checkpoints. Demonstration collection and evaluation use standard MuJoCo.
+- `--steps` and `--num-envs` are per worker. Check `device`, `physics_backend`, `world_size`, `global_env_steps` and `distill_expert_source` in `summary.json`. Short example runs may use the scaffold for visual labels when the teacher has not learned the task.
+
+To use a custom task, supply the same observation features and reward in a batched Torch callback for [WarpMujocoEnv](codescaff/robot/warp_env.py). See [the paired CPU and GPU hooks](examples/reach_push_arm/scaffold_program.py). The Warp path uses the profile's nominal dynamics and supports observation and action noise. CPU model randomization callbacks do not run on Warp.
 
 ## Bring Your Own Robot (BYOR)
 

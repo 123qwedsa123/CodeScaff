@@ -28,6 +28,8 @@ python -m codescaff show-config --task examples/reach_push_arm/task.yaml
 python -m examples.reach_push_arm.run_end_to_end --out ./runs/reach_push_arm
 ```
 
+[CUDA、MuJoCo Warp 与多卡训练](README.md#cuda-mujoco-warp-and-multi-gpu-training)
+
 结果写入 `runs/reach_push_arm/summary.json`。可检查训练与测试起点是否隔离、视觉训练和闭环评估是否完成。示例用于验证流程，复现论文中的具体任务还需要相应的机器人、场景和实验配置。
 
 ## 训练流程
